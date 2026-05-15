@@ -439,7 +439,7 @@ public class Machine : IRuntime {
                 case OpCode.Var:
                     ulong n = IR & 0x00FFFFFFFFFFFFFF;
                     if (n > (ulong)VARS.Length  - 1) {
-                        throw new Exception("index out of bounds of VARS array");
+                        throw new Exception($"index {n} out of bounds of VARS array (length = {VARS.Length}");
                     }
                     try {
                         VAL = VARS[n].Value!;
