@@ -19,7 +19,7 @@ public class Procedure : SchemeValue, ICallable {
         foreach (var parameter in template.Vars) {
             Location loc;
             if (parameter is Parameter.Maybe maybe) {
-                loc = new Location.Later(maybe, env);
+                loc = new Location.Later(maybe, env); // TODO: do we want to do args like this?
                 result.Add(loc);
             } else {
                 try {
@@ -40,6 +40,8 @@ public class Procedure : SchemeValue, ICallable {
 
 
     public Location[] Locations { get; }
+    
+    public RunTimeCallSite[]  CallSites { get; }
 
     public int Required { get; }
     

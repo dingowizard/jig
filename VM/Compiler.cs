@@ -124,10 +124,10 @@ public class Compiler {
         
         ulong[] compiledValue;
         if (setForm.Value is ParsedLambda parsedLambda) {
-            compiledValue = CompileLambdaExpr(parsedLambda, ctEnv, literals, Context.Argument, scopeLevel,
+            compiledValue = CompileLambdaExpr(parsedLambda, ctEnv, literals, Context.Operand, scopeLevel,
                 startLine, setForm.Variable.Identifier);
         } else {
-            compiledValue = Compile(setForm.Value, ctEnv, literals, bindings, Context.Argument, scopeLevel,
+            compiledValue = Compile(setForm.Value, ctEnv, literals, bindings, Context.Operand, scopeLevel,
                 startLine);
         }
         result.InsertRange(0, compiledValue);
@@ -185,10 +185,10 @@ public class Compiler {
             // we should consolidate all this stuff into a compiler context class
             ulong[] compiledValue;
             if (defForm.Value is ParsedLambda parsedLambda) {
-                compiledValue = CompileLambdaExpr(parsedLambda, ctEnv, literals, Context.Argument, scopeLevel,
+                compiledValue = CompileLambdaExpr(parsedLambda, ctEnv, literals, Context.Operand, scopeLevel,
                     startLine, defForm.Variable);
             } else {
-                compiledValue = Compile(defForm.Value, ctEnv, literals, bindings, Context.Argument, scopeLevel,
+                compiledValue = Compile(defForm.Value, ctEnv, literals, bindings, Context.Operand, scopeLevel,
                     startLine);
             }
             result.InsertRange(0, compiledValue);
@@ -218,7 +218,7 @@ public class Compiler {
         int startLine)
     {
         int lineNo = startLine;
-        var condCodes = Compile(ifExpr.Condition, ctEnv, literals, bindings, Context.Argument, scopeLevel, startLine);
+        var condCodes = Compile(ifExpr.Condition, ctEnv, literals, bindings, Context.Operand, scopeLevel, startLine);
         lineNo += condCodes.Length;
         lineNo++; // to account for JumpIfFalse instruction
         var thenCodes = Compile(ifExpr.Then, ctEnv, literals, bindings, context, scopeLevel, lineNo); 
@@ -322,7 +322,7 @@ public class Compiler {
             return [code, (ulong)OpCode.Push << 56, (ulong)OpCode.PopContinuationDB << 56];
         }
 
-        if (context == Context.Argument) {
+        if (context == Context.Operand) {
             return [code, (ulong)OpCode.Push << 56];
         }
         // NonTailBody. TODO: others? operator?
@@ -336,7 +336,7 @@ public class Compiler {
             return [.. codes, (ulong)OpCode.Push << 56, (ulong)OpCode.PopContinuationDB << 56];
         }
 
-        if (context == Context.Argument) {
+        if (context == Context.Operand) {
             return [.. codes, (ulong)OpCode.Push << 56];
         }
         // TODO: maybe don't emit anything if in a non-tail body
@@ -414,13 +414,13 @@ public class Compiler {
         int lineNo = startLine;
         // eval and push for all args to the call
         for (int i = xs.Length - 1; i > 0; i--) {
-            var codes = Compile(xs[i], ctEnv, literals, bindings, Context.Argument, scopeLevel, context == Context.Tail ? lineNo : lineNo + 1).ToList();
+            var codes = Compile(xs[i], ctEnv, literals, bindings, Context.Operand, scopeLevel, context == Context.Tail ? lineNo : lineNo + 1).ToList();
             // codes.Add((ulong)OpCode.Push << 56);
             instructions = instructions.Concat(codes).ToList();
             lineNo += codes.Count();
         }
 
-        var codeForProc = Compile(xs[0], ctEnv, literals, bindings, Context.Argument, scopeLevel, lineNo);
+        var codeForProc = Compile(xs[0], ctEnv, literals, bindings, Context.Operand, scopeLevel, lineNo);
         // don't push it. Call assumes the procedure is in VAL
         instructions.AddRange(codeForProc);
         lineNo += codeForProc.Length;
@@ -431,7 +431,7 @@ public class Compiler {
         if (context != Context.Tail) {
             // the call is not a tail call, so we _do_ want to save a continuation before we start
             var pushContInstruction =
-                (context == Context.Argument
+                (context == Context.Operand
                     ? (ulong)OpCode.PushContinuationForArg
                     : (ulong)OpCode.PushContinuationForNonTailBody) << 56;
             pushContInstruction += (ulong)lineNo + 1;
@@ -493,6 +493,7 @@ public class Compiler {
                 // if so we should eliminate because the ocmpiler should NOT create Locations
                 // Console.WriteLine($"first pass is putting {p.Symbol.Print()} in top levels");
                 var l = new Location();
+                // TODO: omg, why is the compiler creating a Location?
                 
                 ctEnv.TopLevels.Add(p, new Binding(p, l));
             /*if (p.Symbol.Name is "b" or "a") {
