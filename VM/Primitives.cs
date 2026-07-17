@@ -3,6 +3,7 @@ using System.Runtime.Intrinsics.X86;
 using Jig;
 using Jig.Expansion;
 using Jig.Types;
+using Jig.Types.MOP;
 using Char = Jig.Char;
 using String = Jig.String;
 
@@ -85,6 +86,11 @@ public static class Primitives {
         SchemeValue car  = vm.Pop();
         SchemeValue cdr  = vm.Pop();
         vm.Push(vm.VAL = (SchemeValue)Pair.Cons(car, cdr));
+    }
+
+    public static void classOf(Machine vm) {
+        IObject obj = (IObject)vm.Pop(); // TODO: this cast should be unnecessary later when all SchemeValues are IObject
+        vm.Push(vm.VAL = (SchemeValue)obj.Class); // TODO: ditto
     }
 
     // public static void cons2(Machine vm) {

@@ -91,6 +91,12 @@ public class Library : ILibrary {
             new (new Parameter(new Symbol("cdr"), [], 0, index++, null),
                 new Location(SchemeValue.Void)),
             // END REQUIRED TO BE HERE.
+            new (new Parameter(new Symbol("<class>"), [], 0, index++, null),
+                new Location(Jig.Types.MOP.Bootstrap.StandardClass)),
+            new (new Parameter(new Symbol("<object>"), [], 0, index++, null),
+                new Location(Jig.Types.MOP.Bootstrap.StandardObject)),
+            new (new Parameter(new Symbol("class-of"), [], 0, index++, null),
+                new Location(new Primitive("class-of", Primitives.classOf, 1, false))),
             new (new Parameter(new Symbol("cons"), [], 0, index++, null),
                 new Location(new Primitive("cons", Primitives.cons, 2, false))),
             // new (new Parameter(new Symbol("cons"), [], 0, index++, null),
