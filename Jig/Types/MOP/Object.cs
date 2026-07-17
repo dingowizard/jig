@@ -1,11 +1,10 @@
 namespace Jig.Types.MOP;
 
-public class Object : SchemeValue {
+public class Object : SchemeValue, IObject {
 
-    // These fields should potentially be internal rather than public
-    public Class Class {get;}
+    public IClass Class {get; set;}
     
-    public object? Data {get; protected set;}
+    public SchemeValue[] SlotValues {get; set;}
     
     public override string Print() {
         throw new NotImplementedException();
