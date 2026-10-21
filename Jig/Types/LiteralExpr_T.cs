@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using Jig.Types;
+using Jig.Types.MOP;
 namespace Jig;
 
 public class LiteralExpr<T> : LiteralExpr, IHasTypeDescriptor where T : notnull {
@@ -23,6 +24,10 @@ public class LiteralExpr<T> : LiteralExpr, IHasTypeDescriptor where T : notnull 
     public override string ToString() => Value.ToString() ?? "null";
 
     public override string Print() => $"#<{Value.GetType().Name} {Value.ToString()}>" ?? "null";
+    public override IClass Class {
+        get => Types.MOP.MOPClass.EnsureClass(typeof(T));
+        set => throw new NotImplementedException();
+    }
 
     public static  TypeDescriptor TypeDescriptor {get;} = new LiteralExprTypeDescriptor<T>();
 }

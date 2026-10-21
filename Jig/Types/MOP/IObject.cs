@@ -6,3 +6,5 @@ public interface IObject {
     IClass Class {get; set;}
     
 }
+
+public interface IObjects : IEnumerable<IObject>, IObject {}

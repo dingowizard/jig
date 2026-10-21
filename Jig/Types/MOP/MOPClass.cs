@@ -5,13 +5,13 @@ public class MOPClass : Object, IClass {
     
     public MOPClass() {}
 
-    public MOPClass(Symbol name, IEnumerable<MOPClass> supers, IEnumerable<SlotDefinition> slots) {
+    public MOPClass(Symbol name, IEnumerable<IClass> supers, IEnumerable<ISlotDefinition> slots) {
         Class = Bootstrap.StandardClass;
         SlotValues =
         [
             name,
-            Jig.List.ListFromEnumerable(supers),
-            Jig.List.ListFromEnumerable(slots)
+            new Objects(supers),
+            new Objects(slots),
         ];
     }
 
@@ -26,11 +26,14 @@ public class MOPClass : Object, IClass {
     public IEnumerable<IClass> DirectSuperClasses {
         get => (IEnumerable<IClass>)SlotValues[1];
         // TODO: UGGHGHH!! I guess when we make SchemeValue an IObject we can fix all this
-        set => SlotValues[1] = List.ListFromEnumerable(value.Select(i => i is MOPClass @class ? @class : throw new Exception()));
+        set => SlotValues[1] = (Objects) value;
     }
     public IEnumerable<ISlotDefinition> DirectSlots {get;}
     public IEnumerable<IClass> ClassPrecedenceList {get;}
     public IEnumerable<ISlotDefinition> EffectiveSlots {get;}
     public IEnumerable<IClass> DirectSubClasses {get;}
     public IEnumerable<IMethod> DirectMethods {get;}
+    public static IClass EnsureClass(Type type) {
+        throw new NotImplementedException();
+    }
 }

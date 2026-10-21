@@ -1,6 +1,7 @@
+using Jig.Types.MOP;
 namespace Jig;
 
-public abstract class SchemeValue {
+public abstract class SchemeValue : IObject {
 
 
     public static readonly VoidType Void = new();
@@ -55,6 +56,7 @@ public abstract class SchemeValue {
         }
     }
 
+    public abstract IClass Class {get; set;}
 }
 
 public abstract class Keyword : Symbol {
