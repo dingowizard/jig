@@ -56,7 +56,7 @@ public abstract class SchemeValue : IObject {
         }
     }
 
-    public abstract IClass Class {get; set;}
+    public virtual IClass Class {get; set;}
 }
 
 public abstract class Keyword : Symbol {

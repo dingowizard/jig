@@ -10,8 +10,8 @@ public class MOPClass : Object, IClass {
         SlotValues =
         [
             name,
-            new Objects(supers),
-            new Objects(slots),
+            List.ListFromEnumerable(supers.Cast<SchemeValue>()),
+            List.ListFromEnumerable(slots.Cast<SchemeValue>()),
         ];
     }
 
@@ -25,8 +25,7 @@ public class MOPClass : Object, IClass {
     }
     public IEnumerable<IClass> DirectSuperClasses {
         get => (IEnumerable<IClass>)SlotValues[1];
-        // TODO: UGGHGHH!! I guess when we make SchemeValue an IObject we can fix all this
-        set => SlotValues[1] = (Objects) value;
+        set => SlotValues[1] = List.ListFromEnumerable(value.Cast<SchemeValue>());
     }
     public IEnumerable<ISlotDefinition> DirectSlots {get;}
     public IEnumerable<IClass> ClassPrecedenceList {get;}
