@@ -10,6 +10,8 @@ public class Machine : IRuntime {
 
     private bool Loud = false;
 
+    private int RunDepth = 0;
+
     public Machine(IEvaluator evaluator, Environment env, uint stackSize = 512) {
         _stackSize = stackSize;
         Evaluator = evaluator;
@@ -179,9 +181,20 @@ public class Machine : IRuntime {
         // Console.WriteLine($"popped {result.Print()}. stack = {StackToList().Print()}");
         return result;
     }
+
+    public void Run() {
+        RunDepth++;
+        try {
+            RunLoop();
+        }
+        finally {
+            RunDepth--;
+            
+        }
+    }
     
 
-    public void Run()
+    public void RunLoop()
     {
         // Array.ForEach(Disassembler.Disassemble(Template), Console.WriteLine);
         // Console.WriteLine("VARS:");
@@ -486,6 +499,17 @@ public class Machine : IRuntime {
                 case OpCode.Halt:
                     // if we're here then we've popped the top level continuation
                     // Console.WriteLine($"Toplevel! sp = {SP}");
+                    if (CONT is BoundaryContinuation bc) {
+                        if (!bc.IsLive || bc.RunDepth != RunDepth) throw new Exception("barrier condition");
+                        if (SP < bc.BaseSP) throw new Exception("stack underflow below call-in boundary");
+                        if (SP - bc.BaseSP > 1) throw new NotImplementedException("Unhandled multiple results to boundary continuation");
+                        if (SP == bc.BaseSP) {
+                            bc.Result = SchemeValue.Void;
+                        } else {
+                            bc.Result = Pop();
+                        }
+                        return;
+                    }
                     var results = new System.Collections.Generic.List<SchemeValue>();
                     while (SP > 0) {
                         results.Add(Pop());
@@ -921,6 +945,81 @@ public class Machine : IRuntime {
         CONT = cont;
         TopLevelSavedContinuation = new SavedContinuation(CONT, Stack.Take((int)SP).ToArray(), Winders.Copy(), DynamicEnvironment.Copy());
     }
+
+    public SchemeValue CallIn(Procedure proc, List args) {
+        var savedRegisters = SaveRegisters();
+        BoundaryContinuation boundaryContinuation = null;
+        try {
+            FP = SP;
+            boundaryContinuation = new BoundaryContinuation(depth: RunDepth + 1, baseSP: SP);
+            CONT = boundaryContinuation;
+            Template = proc.Template; VARS = proc.Locations; PC = 0;
+            ENVT = proc.Environment.ExtendForProcCall(proc, args);
+            // ActivationStack.PushBoundary();     // not Reset()
+            Run();                              // returns when `boundary` is invoked
+            return boundaryContinuation.Result;
+        }
+        finally {
+            if (boundaryContinuation != null) boundaryContinuation.IsLive = false;
+            RestoreRegisters(savedRegisters);
+        }
+        
+
+    }
+
+    private Registers SaveRegisters() {
+        return new Registers
+        {
+            PC = this.PC,
+            Template =  this.Template,
+            VARS = this.VARS,
+            ENVT = this.ENVT,
+            CONT = this.CONT,
+            VAL = this.VAL,
+            FP = this.FP,
+            SP = this.SP,
+        };
+    }
+
+    private void RestoreRegisters(Registers regs) {
+        this.PC = regs.PC;
+        this.Template = regs.Template;
+        this.VARS = regs.VARS;
+        this.ENVT = regs.ENVT;
+        this.CONT = regs.CONT;
+        this.VAL = regs.VAL;
+        this.FP = regs.FP;
+        this.SP = regs.SP;
+        
+    }
+
+    struct Registers {
+        public ulong PC;
+        public Template Template;
+        public Location[] VARS;
+        public Environment ENVT;
+        public Continuation CONT;
+        public SchemeValue VAL;
+        public uint FP;
+        public uint SP;
+    }
+    
+    // public SchemeValue Apply(Procedure proc, List args) {
+    //     var saved = SaveRegisters();            // PC, Template, VARS, ENVT, CONT, VAL, FP, SP
+    //     try {
+    //         FP = SP;                            // inner frames start above the outer ones
+    //         var boundary = new BoundaryContinuation(depth: ++Depth);
+    //         CONT = boundary;
+    //         Template = proc.Template; VARS = proc.Locations; PC = 0;
+    //         ENVT = proc.Environment.ExtendForProcCall(proc, args);
+    //         ActivationStack.PushBoundary();     // not Reset()
+    //         Run();                              // returns when `boundary` is invoked
+    //         return boundary.Result;
+    //     } finally {
+    //         Depth--;
+    //         RestoreRegisters(saved);
+    //     }
+    // }
     
     private SavedContinuation TopLevelSavedContinuation {get; set;} = null!;
 

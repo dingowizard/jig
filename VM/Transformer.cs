@@ -14,13 +14,14 @@ public class Transformer : Jig.Expansion.Transformer {
     
     public override Syntax Transform(Syntax syntax) {
         SchemeValue result = List.Null;
-        ContinuationAny cont = forms => result = forms[0];
-        Machine.Load(Procedure.Template, Procedure.Environment, cont);
-        Machine.ENVT = Procedure.Environment.ExtendForProcCall(Procedure, [syntax]);
+        // ContinuationAny cont = forms => result = forms[0];
+        // Machine.Load(Procedure.Template, Procedure.Environment, cont);
+        // Machine.ENVT = Procedure.Environment.ExtendForProcCall(Procedure, [syntax]);
         // Machine.Push(syntax);
         try {
+            result = Machine.CallIn(Procedure, List.NewList(syntax));
 
-            Machine.Run();
+            // Machine.Run();
         }
         catch {
             Console.WriteLine($"exception while expanding {Syntax.ToDatum(syntax).Print()} @ {syntax.SrcLoc}");
