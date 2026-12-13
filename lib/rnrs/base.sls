@@ -211,7 +211,7 @@
 
   (define reverse
     (lambda (xs)
-      (fold-left cons '() xs)))
+      (fold-left (lambda (acc x) (cons x acc)) '() xs)))
 
   (define for-each
     (lambda (fn xs . rest)
