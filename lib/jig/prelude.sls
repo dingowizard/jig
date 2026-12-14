@@ -1,18 +1,18 @@
 (library (jig prelude)
   (export append apply length not error car cdr caar cadr cdar cddr caddr cdddr
           fold-left fold-right map all any void error list list? zero? max min + * - / = > < mod0 mod
-        begin
-        define
-        define-syntax
-        if
-        lambda
-        import
-        quote
-        quote-syntax
-        set!
-        and
-        quasiquote
-        syntax-rules)
+          begin
+          define
+          define-syntax
+          if
+          lambda
+          import
+          quote
+          quote-syntax
+          set!
+          and
+          quasiquote
+          syntax-rules)
 
   (import (core-primitives))
 
@@ -36,7 +36,7 @@
               (error 'apply "expected second argument to be a proper list." xs))
           (error 'apply "expected first arguement to be a procedure." p))))
 
-  ; TODO: put this back
+                                        ; TODO: put this back
   ;; (define zero?
   ;;   (lambda (x)
   ;;     (if (number? x)
@@ -51,7 +51,7 @@
               (list? (cdr x))
               #f)))) ; TODO: better to have this builtin?
 
-  ; TODO: problem redefining call/cc like this
+                                        ; TODO: problem redefining call/cc like this
   ;; (define call/cc
   ;;   (lambda (x)
   ;;     (if (procedure? x)
@@ -59,13 +59,13 @@
   ;;         (error 'call/cc "expected its argument to be a procedure"))))
 
   (define length ; TODO: error if not list
-      (lambda (l)
-        (define loop
-          (lambda (acc l)
-            (if (null? l)
-                acc
-                (loop (+ 1 acc) (cdr l)))))
-        (loop 0 l)))
+    (lambda (l)
+      (define loop
+        (lambda (acc l)
+          (if (null? l)
+              acc
+              (loop (+ 1 acc) (cdr l)))))
+      (loop 0 l)))
 
   (define append
     (lambda ls
@@ -99,18 +99,18 @@
   (define +
     (lambda xs
       (fold-left (lambda (a b)
-                    (if (number? b)
-                        (unchecked-bin-op-+ a b)
-                        (error '+ "expected all arguments to be numbers." a)))
+                   (if (number? b)
+                       (unchecked-bin-op-+ a b)
+                       (error '+ "expected all arguments to be numbers." a)))
                  0
                  xs)))
 
   (define *
     (lambda xs
       (fold-left (lambda (a b)
-                    (if (number? b)
-                        (unchecked-bin-op-* a b)
-                        (error '+ "expected all arguments to be numbers." a)))
+                   (if (number? b)
+                       (unchecked-bin-op-* a b)
+                       (error '+ "expected all arguments to be numbers." a)))
                  1
                  xs)))
 
@@ -120,9 +120,9 @@
           (if (null? rest)
               (unchecked-bin-op-- 0 x)
               (fold-left (lambda (a b)
-                            (if (number? b)
-                                (unchecked-bin-op-- a b)
-                                (error '- "expected all arguments to be numbers." a)))
+                           (if (number? b)
+                               (unchecked-bin-op-- a b)
+                               (error '- "expected all arguments to be numbers." a)))
                          x
                          rest))
           (error '- "expected first argument to be a number." x))))
@@ -207,16 +207,16 @@
           (if (null? rest)
               (if (zero? x) (error '/ "division by zero is undefined") (unchecked-bin-op-/ 1 x))
               (fold-left (lambda (a b)
-                            (if (number? b)
-                                (if (zero? b)
-                                  (error '/ "division by zero is undefined")
-                                  (unchecked-bin-op-/ a b))
-                                (error '/ "expected all arguments to be numbers" a)))
+                           (if (number? b)
+                               (if (zero? b)
+                                   (error '/ "division by zero is undefined")
+                                   (unchecked-bin-op-/ a b))
+                               (error '/ "expected all arguments to be numbers" a)))
                          x
                          rest))
           (error '/ "expected first argument to be a number" x))))
 
-  ; NOTE: this fo-each is just for = below. Not exported
+                                        ; NOTE: this fo-each is just for = below. Not exported
   (define for-each
     (lambda (fn xs)
       (if (null? xs) (void) (begin (fn (car xs)) (for-each fn (cdr xs))))))
@@ -235,33 +235,36 @@
                      #t))
           (error '= "expected first argument to be a number." x))))
 
+  (define all
+    (lambda (pred xs)
+      (if (null? xs)
+          #t
+          (if (pred (car xs))
+              (all pred (cdr xs))
+              #f))))
 
+                                        ; TODO: look into accumulate and reverse pattern
   (define map
     (lambda (fn xs . rest)
       ((lambda (ls)
-          (if (not (apply = (fold-right (lambda (x acc) (cons (length x) acc)) '() ls)))
-              (error 'map "lists must be same length." ls))
-        (if (any null? ls)
-            '()
-            (cons (apply fn (fold-right (lambda (x acc) (cons (car x) acc)) '() ls))
-                  (apply map (cons fn (fold-right (lambda (x acc) (cons (cdr x) acc)) '() ls)))))) (cons xs rest))))
-
-  (define all
-     (lambda (pred xs)
-        (if (null? xs)
-            #t
-            (if (pred (car xs))
-                (all pred (cdr xs))
-                #f))))
+         (define aux
+           (lambda (ls)
+             (if (null? (car ls))
+                 '()
+                 (cons (apply fn (fold-right (lambda (x acc) (cons (car x) acc)) '() ls))
+                       (aux (fold-right (lambda (x acc) (cons (cdr x) acc)) '() ls))))))
+         (if (not (apply = (fold-right (lambda (x acc) (cons (length x) acc)) '() ls)))
+             (error 'map "lists must be same length." ls))
+         (aux ls))
+       (cons xs rest))))
 
   (define any
-     (lambda (pred xs)
-        (call/cc (lambda (return)
-                    (if (null? xs)
-                        #f
-                        (if (pred (car xs))
-                            (return #t)
-                            (any pred (cdr xs))))))))
+    (lambda (pred xs)
+      (if (null? xs)
+          #f
+          (if (pred (car xs))
+              #t
+              (any pred (cdr xs))))))
 
   (define void (lambda () (if #f #f)))
 
