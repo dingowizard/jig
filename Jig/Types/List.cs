@@ -2,14 +2,14 @@ using System.Collections;
 
 namespace Jig;
 
-public abstract class List : SchemeValue, IEnumerable<SchemeValue>
+public abstract class List : SchemeValue, IEnumerable<object>
 {
     public abstract bool IsEmpty { get; }
 
-    internal virtual SchemeValue GetFirst() => throw new InvalidOperationException("Empty list");
+    internal virtual object GetFirst() => throw new InvalidOperationException("Empty list");
     internal virtual List GetRest() => throw new InvalidOperationException("Empty list");
 
-    public virtual SchemeValue First => GetFirst();
+    public virtual object First => GetFirst();
     public virtual List Rest => GetRest();
 
     public Bool NullP => IsEmpty ? Bool.True : Bool.False;
@@ -18,15 +18,15 @@ public abstract class List : SchemeValue, IEnumerable<SchemeValue>
 
     public static Empty Null { get; } = new Empty();
 
-    public override string Print() => $"({string.Join(" ", this.Select<SchemeValue, string>(x => x.Print()))})";
+    public override string Print() => $"({string.Join(" ", this.Select<object, string>(SchemeValue.PrintValue))})";
 
-    public override IPair Prepend(SchemeValue car) {
+    public override IPair Prepend(object car) {
         if (car is Syntax stx && IsEmpty)
             return SyntaxList.Cons(stx, SyntaxList.Null);
         return new NonEmpty(car, this);
     }
 
-    public static List Cons(SchemeValue car, List cdr) {
+    public static List Cons(object car, List cdr) {
         return new NonEmpty(car, cdr);
     }
 
@@ -61,7 +61,7 @@ public abstract class List : SchemeValue, IEnumerable<SchemeValue>
         public override bool IsEmpty => true;
     }
 
-    public class NonEmpty(SchemeValue car, List cdr) : List, IPair
+    public class NonEmpty(object car, List cdr) : List, IPair
     {
         public override bool IsEmpty => false;
 
@@ -76,14 +76,14 @@ public abstract class List : SchemeValue, IEnumerable<SchemeValue>
         }
 
 
-        public override SchemeValue First { get; } = car;
+        public override object First { get; } = car;
         public override List Rest { get; } = cdr;
 
-        internal override SchemeValue GetFirst() => First;
+        internal override object GetFirst() => First;
         internal override List GetRest() => Rest;
 
-        public SchemeValue Cdr => Rest;
-        public SchemeValue Car => First;
+        public object Cdr => Rest;
+        public object Car => First;
 
         public override int GetHashCode()
         {
@@ -93,7 +93,7 @@ public abstract class List : SchemeValue, IEnumerable<SchemeValue>
     }
 
 
-    public IEnumerator<SchemeValue> GetEnumerator()
+    public IEnumerator<object> GetEnumerator()
     {
         List theList = this;
         while (!theList.IsEmpty)
@@ -146,7 +146,7 @@ public abstract class List : SchemeValue, IEnumerable<SchemeValue>
 }
 
 public static partial class IEnumerableExtensions {
-    public static List ToJigList(this IEnumerable<SchemeValue> elements) {
+    public static List ToJigList(this IEnumerable<object> elements) {
         List result = List.Null;
         var enumerable = elements as SchemeValue[] ?? elements.ToArray();
         for (int index = enumerable.Length - 1; index >= 0; index--) {

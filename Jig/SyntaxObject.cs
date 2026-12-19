@@ -206,7 +206,7 @@ public class Syntax : SchemeValue {
         return $"#<syntax: {Syntax.ToDatum(this).Print()}>";
     }
 
-    public static Syntax FromDatum(SrcLoc? srcLoc, SchemeValue x) {
+    public static Syntax FromDatum(SrcLoc? srcLoc, object x) {
         switch (x) {
             case Syntax stx:
                 return stx;

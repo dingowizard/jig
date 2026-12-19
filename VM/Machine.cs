@@ -73,13 +73,13 @@ public class Machine : IRuntime {
     internal ulong PC;
 
 
-    public SchemeValue VAL = SchemeValue.Void;
+    public object VAL = SchemeValue.Void;
 
     public Location[] VARS = [];
 
     internal Template Template;
 
-    internal readonly SchemeValue[] Stack;
+    internal readonly object[] Stack;
     
     private readonly uint _stackSize;
 
@@ -92,7 +92,7 @@ public class Machine : IRuntime {
 
     public IEvaluator Evaluator;
 
-    internal SchemeValue Pop() {
+    internal object Pop() {
         if (SP == 0) throw new Exception("stack is empty");
         SP--;
         var result = Stack[SP];
@@ -100,7 +100,7 @@ public class Machine : IRuntime {
         return result;
     }
 
-    internal void Push(SchemeValue val) {
+    internal void Push(object val) {
         if (SP == _stackSize) {
             throw new Exception("stack is full");
         }
@@ -126,7 +126,7 @@ public class Machine : IRuntime {
             // then there would be nothing on the stack for the primitive functions to use.
             // probably Primitives could be redesigned though.
             // For example, primitives could get the arg values from the environment rather than the stack.
-            System.Collections.Generic.List<SchemeValue> args = [];
+            System.Collections.Generic.List<object> args = [];
             while (SP > FP) {
                 args.Add(Pop());
             }
@@ -304,7 +304,7 @@ public class Machine : IRuntime {
                     if (callableThing is null) {
                         // TODO: we need to raise a different condition from wrong num.
                         // we'll get to this later.
-                        throw new Exception($"trying to call a non-callable: {VAL.Print()}");
+                        throw new Exception($"trying to call a non-callable: {SchemeValue.PrintValue(VAL)}");
                     }
                     if (ArgsAreBad(callableThing, out (bool atleast, int expected, int actual) argsInfo)) {
                         SetUpRaiseBadArgs(argsInfo);
@@ -367,7 +367,7 @@ public class Machine : IRuntime {
                     if (callable is null) {
                         // TODO: we need to raise a different condition from wrong num.
                         // we'll get to this later.
-                        throw new Exception($"trying to call a non-callable: {VAL.Print()}");
+                        throw new Exception($"trying to call a non-callable: {SchemeValue.PrintValue(VAL)}");
                     }
                     if (ArgsAreBad(callable, out (bool atleast, int expected, int actual) badArgsInfo)) {
                         SetUpRaiseBadArgs(badArgsInfo);
@@ -510,7 +510,7 @@ public class Machine : IRuntime {
                         }
                         return;
                     }
-                    var results = new System.Collections.Generic.List<SchemeValue>();
+                    var results = new System.Collections.Generic.List<object>();
                     while (SP > 0) {
                         results.Add(Pop());
                     }
@@ -687,7 +687,7 @@ public class Machine : IRuntime {
                     PC = 0ul;
                     continue;
                 case OpCode.ArgsToList:
-                    System.Collections.Generic.List<SchemeValue> list = [];
+                    System.Collections.Generic.List<object> list = [];
                     while (SP != FP) {
                         list.Add(Pop());
                     }
@@ -734,7 +734,7 @@ public class Machine : IRuntime {
                     // address represents the return address for the continuation
                     // that we'll make to resume apply with a given value for args
                     var address = IR & 0x00FFFFFFFFFFFFFF;
-                    SchemeValue notCallableThing = Pop();
+                    object notCallableThing = Pop();
                     var asst = new AssertionViolation();
                     var mssg = new Message(new String($"tried to call non-callable value {notCallableThing}"));
                     var contCondition = new ContinuationCondition(CONT, ActivationStack.Copy());
@@ -780,7 +780,7 @@ public class Machine : IRuntime {
                 
                 // SO:
                 var rtor = Pop();
-                System.Collections.Generic.List<SchemeValue> argsList = [];
+                System.Collections.Generic.List<object> argsList = [];
                 while (SP != FP) {
                     argsList.Add(Pop());
                 }
@@ -946,7 +946,7 @@ public class Machine : IRuntime {
         TopLevelSavedContinuation = new SavedContinuation(CONT, Stack.Take((int)SP).ToArray(), Winders.Copy(), DynamicEnvironment.Copy());
     }
 
-    public SchemeValue CallIn(Procedure proc, List args) {
+    public object CallIn(Procedure proc, List args) {
         var savedRegisters = SaveRegisters();
         BoundaryContinuation boundaryContinuation = null;
         try {
@@ -999,7 +999,7 @@ public class Machine : IRuntime {
         public Location[] VARS;
         public Environment ENVT;
         public Continuation CONT;
-        public SchemeValue VAL;
+        public object VAL;
         public uint FP;
         public uint SP;
     }
@@ -1032,11 +1032,11 @@ public class Machine : IRuntime {
 
     public IEnumerable<(Symbol, IExpansionRule)> CoreSyntax { get; }
 
-    private static void TopLevelContinuation(params SchemeValue[] forms) {
+    private static void TopLevelContinuation(params object[] forms) {
         foreach (var form in forms) {
             if (form is not SchemeValue.VoidType) {
-                File.AppendAllLines("/home/dave/lan/projects/Jig/log.txt", [form.Print()]);
-                Console.WriteLine(form.Print());
+                File.AppendAllLines("/home/dave/lan/projects/Jig/log.txt", [SchemeValue.PrintValue(form)]);
+                Console.WriteLine(SchemeValue.PrintValue(form));
             }
         }
     }

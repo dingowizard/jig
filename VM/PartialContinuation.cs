@@ -128,7 +128,7 @@ public class PartialContinuationForCallWithValues : PartialContinuation {
                     $"continuation expected exactly {this.Required} values, but received {vm.SP - vm.FP}");
             }
         }
-        System.Collections.Generic.List<SchemeValue> args = [];
+        System.Collections.Generic.List<object> args = [];
         while (vm.SP > vm.FP) {
             args.Add(vm.Pop());
         }

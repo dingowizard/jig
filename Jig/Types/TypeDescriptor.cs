@@ -7,7 +7,7 @@ public class TypeDescriptor {
     
     public virtual Type ClrType {get; protected set;}
     
-    public virtual Func<SchemeValue, Bool> Predicate {get; protected set;}
+    public virtual Func<object, Bool> Predicate {get; protected set;}
     
     public virtual Func<SchemeValue, object> ConvertArg {get; protected set;}
     

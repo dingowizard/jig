@@ -10,12 +10,12 @@ public class Vector : SchemeValue, IEnumerable<SchemeValue>, IHasTypeDescriptor 
         Elements = [];
     }
 
-    public Vector(IEnumerable<SchemeValue> xs)
+    public Vector(IEnumerable<object> xs)
     {
         Elements = [.. xs];
     }
 
-    public bool TryGetAtIndex(Integer i, [NotNullWhen(returnValue: true)] out SchemeValue? result) {
+    public bool TryGetAtIndex(Integer i, [NotNullWhen(returnValue: true)] out object? result) {
         if (i.Value >= Elements.Length) {
             result = null;
             return false;
@@ -32,7 +32,7 @@ public class Vector : SchemeValue, IEnumerable<SchemeValue>, IHasTypeDescriptor 
         }
     }
 
-    public SchemeValue[] Elements {get;}
+    public object[] Elements {get;}
 
     public override string Print() => $"#({string.Join(' ', this.Select(x => x.Print()))})";
 

@@ -29,7 +29,7 @@ public class Environment : SchemeValue, IRuntimeEnvironment {
         }
     }
 
-    public void SetArg(ulong ir, SchemeValue val) {
+    public void SetArg(ulong ir, object val) {
         if (LexicalVars is null) {
             throw new Exception();
         }
@@ -37,7 +37,7 @@ public class Environment : SchemeValue, IRuntimeEnvironment {
         LexicalVars[ir].Value = val;
     }
 
-    public SchemeValue GetArg(ulong index) {
+    public object GetArg(ulong index) {
         if (LexicalVars is null)
         {
             throw new Exception();
@@ -71,16 +71,16 @@ public class Environment : SchemeValue, IRuntimeEnvironment {
 
     }
     
-    public Environment ExtendForProcCall(Procedure proc, IEnumerable<SchemeValue> args) {
+    public Environment ExtendForProcCall(Procedure proc, IEnumerable<object> args) {
         return new Environment(this, new Frame(this, args, proc));
     }
 
-    public Environment ExtendForProcCall(Primitive2 prim2, IEnumerable<SchemeValue> args) {
+    public Environment ExtendForProcCall(Primitive2 prim2, IEnumerable<object> args) {
         return new Environment(this, new Frame(this, args, prim2));
     }
     
     
-    public Environment ExtendForProcCall(Template template, IEnumerable<SchemeValue> args) {
+    public Environment ExtendForProcCall(Template template, IEnumerable<object> args) {
         return new Environment(this, new Frame(this, args, template));
     }
     
@@ -145,7 +145,7 @@ public class Environment : SchemeValue, IRuntimeEnvironment {
         }
 
         private Frame(Environment parent,
-            IEnumerable<SchemeValue> args,
+            IEnumerable<object> args,
             int numVarsForScope,
             int requiredParameterCount,
             bool hasRestParameter) {
@@ -153,8 +153,8 @@ public class Environment : SchemeValue, IRuntimeEnvironment {
             Parent = parent.LexicalVars;
             ScopeLevel = parent.ScopeLevel + 1;
             Locations = new Location[numVarsForScope];
-            var schemeValues = args as SchemeValue[] ?? args.ToArray();
-            SchemeValue[] arrayArgs = schemeValues.ToArray();
+            var schemeValues = args as object[] ?? args.ToArray();
+            object[] arrayArgs = schemeValues.ToArray();
             int index = 0;
             if (requiredParameterCount > 0) {
                 for (; index < requiredParameterCount; index++) {
@@ -166,7 +166,7 @@ public class Environment : SchemeValue, IRuntimeEnvironment {
                     catch {
                         Console.WriteLine("new Frame:");
                         foreach (var arg in schemeValues) {
-                            Console.WriteLine(arg.Print());
+                            Console.WriteLine(SchemeValue.PrintValue(arg));
                         }
                         throw;
                     }
@@ -191,12 +191,12 @@ public class Environment : SchemeValue, IRuntimeEnvironment {
                 
             }
         }
-        public Frame(Environment parent, IEnumerable<SchemeValue> args, Template template)
+        public Frame(Environment parent, IEnumerable<object> args, Template template)
             : this(parent, args, template.NumVarsForScope, template.RequiredParameterCount, template.HasRestParameter) { }
 
-        public Frame(Environment parent, IEnumerable<SchemeValue> args, Procedure proc) : this (parent, args, proc.Template) { }
+        public Frame(Environment parent, IEnumerable<object> args, Procedure proc) : this (parent, args, proc.Template) { }
 
-        public Frame(Environment parent, IEnumerable<SchemeValue> values, Primitive2 prim2)
+        public Frame(Environment parent, IEnumerable<object> values, Primitive2 prim2)
             : this (parent, values, prim2.NumVarsForScope, prim2.Required, prim2.HasRest) { }
     }
 

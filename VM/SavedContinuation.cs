@@ -4,7 +4,7 @@ namespace VM;
 
 public class SavedContinuation : Continuation, ICallable {
 
-    public SavedContinuation(Continuation cont, SchemeValue[] savedStack, Winders winders, DynamicEnvironment dynEnv) {
+    public SavedContinuation(Continuation cont, object[] savedStack, Winders winders, DynamicEnvironment dynEnv) {
         // TODO: saved continuations have to save and restore the dynamic env
         Required = cont.Required;
         HasRest = cont.HasRest;
@@ -59,5 +59,5 @@ public class SavedContinuation : Continuation, ICallable {
     public override int Required { get; }
     public override bool HasRest { get; }
     
-    public SchemeValue[] SavedStack { get; }
+    public object[] SavedStack { get; }
 }

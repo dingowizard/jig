@@ -3,7 +3,7 @@ namespace VM;
 
 public class BoundaryContinuation : TopLevelTemplateContinuation {
     
-    public SchemeValue Result {get; set;}
+    public object Result {get; set;}
 
     public int RunDepth;
 

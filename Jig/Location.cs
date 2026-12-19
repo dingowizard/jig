@@ -18,12 +18,12 @@ public class Location {
 
         private Lazy<Location> _location;
 
-        public override SchemeValue Value => _location.Value.Value; 
+        public override object Value => _location.Value.Value; 
         
 
     }
 
-    public Location(SchemeValue schemeValue) {
+    public Location(object schemeValue) {
         Value = schemeValue;
     }
 
@@ -33,6 +33,6 @@ public class Location {
 
     }
     
-    public virtual SchemeValue? Value { get; set; }
+    public virtual object? Value { get; set; }
     
 }

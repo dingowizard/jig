@@ -71,26 +71,26 @@ public static class Primitives {
     
     private static void car(Machine vm) {
         IPair arg = (IPair)vm.Pop();
-        vm.Push(vm.VAL = (SchemeValue)arg.Car);
+        vm.Push(vm.VAL = arg.Car);
     }
     public static Primitive Car { get; } = new("unchecked-car", car, 1, false);
 
     private static void cdr(Machine vm) {
         IPair arg = (IPair)vm.Pop();
-        vm.Push(vm.VAL = (SchemeValue)arg.Cdr);
+        vm.Push(vm.VAL = arg.Cdr);
     }
 
     public static Primitive Cdr { get; } = new ("unchecked-cdr", cdr, 1, false);
     
     public static void cons(Machine vm) {
-        SchemeValue car  = vm.Pop();
-        SchemeValue cdr  = vm.Pop();
-        vm.Push(vm.VAL = (SchemeValue)Pair.Cons(car, cdr));
+        object car  = vm.Pop();
+        object cdr  = vm.Pop();
+        vm.Push(vm.VAL = Pair.Cons(car, cdr));
     }
 
     public static void classOf(Machine vm) {
-        IObject obj = (IObject)vm.Pop(); // TODO: this cast should be unnecessary later when all SchemeValues are IObject
-        vm.Push(vm.VAL = (SchemeValue)obj.Class); // TODO: ditto
+        IObject obj = (IObject)vm.Pop(); // TODO: not everything is IObject so do something else
+        vm.Push(vm.VAL = obj.Class);
     }
 
     // public static void cons2(Machine vm) {
@@ -102,7 +102,7 @@ public static class Primitives {
     
     // TODO: make this unchecked
     public static void zeroP(Machine vm) {
-        SchemeValue schemeValue = vm.Pop();
+        object schemeValue = vm.Pop();
         if (schemeValue is Number number) {
             vm.Push(vm.VAL = (number == Integer.Zero));
             return;
@@ -111,7 +111,7 @@ public static class Primitives {
     }
 
     public static void template(Machine vm) {
-        SchemeValue schemeValue = vm.Pop();
+        object schemeValue = vm.Pop();
         if (schemeValue is Procedure proc) {
             Array.ForEach(Disassembler.Disassemble(proc.Template), Console.WriteLine);
             return;
@@ -123,8 +123,8 @@ public static class Primitives {
     public static Primitive Eqvp {get;} = new("eqv?", eqvp, 2, false);
 
     private static void eqvp(Machine vm) {
-        SchemeValue form1 = vm.Pop();
-        SchemeValue form2 = vm.Pop();
+        object form1 = vm.Pop();
+        object form2 = vm.Pop();
         vm.Push(vm.VAL = form1.Equals(form2) ? Bool.True : Bool.False);
         return;
     }
@@ -134,16 +134,16 @@ public static class Primitives {
     private static void datumToSyntax(Machine vm) {
 
         Syntax source = vm.Pop() as Syntax ?? throw new Exception();
-        SchemeValue f = vm.Pop();
+        object f = vm.Pop();
         vm.Push(vm.VAL = Syntax.FromDatum(source.SrcLoc, f));
         
     }
 
     private static void syntaxToDatum(Machine vm)
     {
-        SchemeValue arg = vm.Pop();
+        object arg = vm.Pop();
         Syntax stx = arg as Syntax ?? throw new Exception($"syntax->datum: expected a syntax argument, but got {arg}, a {arg.GetType()}");
-        vm.Push(vm.VAL = (SchemeValue)Syntax.ToDatum(stx));
+        vm.Push(vm.VAL = Syntax.ToDatum(stx));
         
     }
 
@@ -167,9 +167,9 @@ public static class Primitives {
 
     private static void syntaxE(Machine vm) {
 
-        SchemeValue arg = vm.Pop();
+        object arg = vm.Pop();
         Syntax stx = arg as Syntax ?? throw new Exception($"syntax-e: expected a syntax argument, but got {arg}, a {arg.GetType()}");
-        vm.Push(vm.VAL = (SchemeValue)Syntax.E(stx));
+        vm.Push(vm.VAL = Syntax.E(stx));
         return;
 
     }
@@ -190,9 +190,9 @@ public static class Primitives {
     public static Primitive Append {get;} = new("append", append, 0, true);
 
     private static void append(Machine vm) {
-        SchemeValue result = List.Null;
+        object result = List.Null;
         while (vm.SP > vm.FP) {
-            SchemeValue arg =  (SchemeValue)vm.Pop();
+            object arg =  vm.Pop();
             if (result is List xs) {
                 result = xs.Append(arg);
             } else {
@@ -200,14 +200,14 @@ public static class Primitives {
             }
 
         }
-        vm.VAL = (SchemeValue)result;
+        vm.VAL = result;
         vm.Push(vm.VAL);
     }
 
     public static Primitive PairP {get;} = new("pair?", pair_p, 1, false);
 
     private static void pair_p(Machine vm) {
-        SchemeValue arg = vm.Pop();
+        object arg = vm.Pop();
         vm.VAL = arg is IPair ? Bool.True : Bool.False;
         vm.Push(vm.VAL);
         return;
@@ -216,7 +216,7 @@ public static class Primitives {
     public static Primitive ListP {get;} = new("list?", list_p, 1, false);
 
     private static void list_p(Machine vm) {
-        SchemeValue arg = vm.Pop();
+        object arg = vm.Pop();
         vm.VAL = arg is List ? Bool.True : Bool.False;
         vm.Push(vm.VAL);
         return;
@@ -227,7 +227,7 @@ public static class Primitives {
         if (vm.SP <= vm.FP) {
             throw new Exception("-: expected at least one argument");
         }
-        SchemeValue arg0 = vm.Pop();
+        object arg0 = vm.Pop();
         if (vm.SP == vm.FP) {
             vm.Push(vm.VAL = Integer.Zero - (Number)arg0 );
             return;
@@ -254,10 +254,10 @@ public static class Primitives {
         vm.VAL = vm.Pop();
         var arg1 = vm.Pop();
         if (arg1 is not Jig.List args) {
-            throw new Exception($"apply: expected argument to be list, got {arg1.Print()}, a {arg1.GetType()}");
+            throw new Exception($"apply: expected argument to be list, got {SchemeValue.PrintValue(arg1)}, a {arg1.GetType()}");
         }
-        foreach (var arg in args.Reverse<SchemeValue>()) {
-            vm.Push((SchemeValue)arg);
+        foreach (var arg in args.Reverse<object>()) {
+            vm.Push(arg);
         }
         vm.Call();
         return;
@@ -267,7 +267,7 @@ public static class Primitives {
     // public static Primitive ZeroP { get; } = new("zero?", zerop, 1, false);
     
     private static void nullp(Machine vm) {
-        SchemeValue schemeValue = vm.Pop();
+        object schemeValue = vm.Pop();
         if (schemeValue is List xs) {
             vm.Push(vm.VAL = xs.NullP);
             return;
@@ -293,7 +293,7 @@ public static class Primitives {
     public static Primitive SymbolP { get; } = new("symbol?", symbolp, 1, false);
 
     private static void symbolp(Machine vm) {
-        SchemeValue arg = vm.Pop();
+        object arg = vm.Pop();
         vm.VAL = arg is Symbol ? Bool.True : Bool.False;
         vm.Push(vm.VAL);
         return;
@@ -303,8 +303,8 @@ public static class Primitives {
     public static Primitive SymbolEqualP { get; } = new("symbol=?", symbolEqualP, 2, false);
 
     private static void symbolEqualP(Machine vm) {
-        SchemeValue arg1 = vm.Pop();
-        SchemeValue arg2 = vm.Pop();
+        object arg1 = vm.Pop();
+        object arg2 = vm.Pop();
         Symbol sym1 = arg1 as Symbol ?? throw new Exception("symbol=?: expected both arguments to be symbols");
         Symbol sym2 = arg2 as Symbol ?? throw new Exception("symbol=?: expected both arguments to be symbols");
         vm.VAL = sym1.Equals(sym2) ? Bool.True : Bool.False;
@@ -329,7 +329,7 @@ public static class Primitives {
                 vm.Push(vm.VAL = SchemeValue.Void);
                 return;
             default:
-                Console.Write(arg.Print());
+                Console.Write(SchemeValue.PrintValue(arg));
                 vm.Push(vm.VAL = SchemeValue.Void);
                 return;
                 
@@ -353,7 +353,7 @@ public static class Primitives {
                 vm.Push(vm.VAL = SchemeValue.Void);
                 return;
             default:
-                Console.WriteLine(arg.Print());
+                Console.WriteLine(SchemeValue.PrintValue(arg));
                 vm.Push(vm.VAL = SchemeValue.Void);
                 return;
                 
@@ -373,7 +373,7 @@ public static class Primitives {
     }
 
     public static void vector(Machine vm) {
-        System.Collections.Generic.List<SchemeValue> result = [];
+        System.Collections.Generic.List<object> result = [];
         while (vm.SP != vm.FP) {
             result.Add(vm.Pop());
         }
@@ -383,8 +383,8 @@ public static class Primitives {
     public static void vectorRef(Machine vm) {
         Vector vector = vm.Pop() as Vector ?? throw new Exception("vector-ref: expected first argument to be a vector.");
         var second = vm.Pop();
-        Integer index = second as Integer ?? throw new Exception($"vector-ref: expected second argument to be an integer. Got {second.Print()}, a {second.GetType()}");
-        if (vector.TryGetAtIndex(index, out SchemeValue? x)) {
+        Integer index = second as Integer ?? throw new Exception($"vector-ref: expected second argument to be an integer. Got {SchemeValue.PrintValue(second)}, a {second.GetType()}");
+        if (vector.TryGetAtIndex(index, out object? x)) {
             vm.Push(vm.VAL = x);
             return;
         }
@@ -412,7 +412,7 @@ public static class Primitives {
     }
     
     public static void procedureP(Machine vm) {
-        SchemeValue arg = vm.Pop();
+        object arg = vm.Pop();
         if (arg is Procedure) {
             vm.Push(vm.VAL = Bool.True);
             return;
@@ -441,7 +441,7 @@ public static class Primitives {
     
     public static void make_record_type_descriptor(Machine vm) {
         // TODO: probably this is supposed to have a specific num of args (6)
-        System.Collections.Generic.List<SchemeValue> args = [];
+        System.Collections.Generic.List<object> args = [];
         while (vm.SP != vm.FP) {
             args.Add(vm.Pop());
         }
@@ -451,7 +451,7 @@ public static class Primitives {
     }
 
     public static void record_type_descriptor_p(Machine vm) {
-        System.Collections.Generic.List<SchemeValue> args = [];
+        System.Collections.Generic.List<object> args = [];
         while (vm.SP != vm.FP) {
             args.Add(vm.Pop());
         }
@@ -464,7 +464,7 @@ public static class Primitives {
 
     }
     public static void record_constructor_descriptor_p(Machine vm) {
-        System.Collections.Generic.List<SchemeValue> args = [];
+        System.Collections.Generic.List<object> args = [];
         while (vm.SP != vm.FP) {
             args.Add(vm.Pop());
         }
@@ -479,7 +479,7 @@ public static class Primitives {
 
     public static void make_record_constructor_descriptor(Machine vm) {
         
-        System.Collections.Generic.List<SchemeValue> args = [];
+        System.Collections.Generic.List<object> args = [];
         while (vm.SP != vm.FP) {
             args.Add(vm.Pop());
         }
@@ -498,7 +498,7 @@ public static class Primitives {
     }
 
     public static void condition(Machine vm) {
-        System.Collections.Generic.List<SchemeValue> args = [];
+        System.Collections.Generic.List<object> args = [];
         while (vm.SP != vm.FP) {
             args.Add(vm.Pop());
         }
@@ -561,7 +561,7 @@ public static class Primitives {
         }
         void Accessor(Machine machine) {
             var predicateArg = machine.Pop();
-            machine.Push(machine.VAL = (SchemeValue)rtd.Accessor(i)(predicateArg));
+            machine.Push(machine.VAL = rtd.Accessor(i)(predicateArg));
         }
 
         vm.Push(vm.VAL = new Primitive("", Accessor, 1, false));
@@ -573,11 +573,11 @@ public static class Primitives {
             throw new Exception($"record-constructor: expected argument to be a record constructor descriptor but got {arg}");
         }
         void Constructor(Machine machine) {
-            System.Collections.Generic.List<SchemeValue> constructorArg = [];
+            System.Collections.Generic.List<object> constructorArg = [];
             while (machine.SP != machine.FP) {
                 constructorArg.Add(machine.Pop());
             }
-            machine.Push(machine.VAL = (SchemeValue)rcd.Constructor()(constructorArg.ToJigList()));
+            machine.Push(machine.VAL = rcd.Constructor()(constructorArg.ToJigList()));
         }
 
         vm.Push(vm.VAL = new Primitive("", Constructor, 1, true));
@@ -587,7 +587,7 @@ public static class Primitives {
 //     public static Primitive Expand { get; } = new("expand", expand, 1, false);
 //
      public static void expand(Machine vm) {
-         SchemeValue arg = vm.Pop();
+         object arg = vm.Pop();
          Syntax? stx = arg as Syntax;
          if (stx is null) {
              stx = Syntax.FromDatum(new SrcLoc(), arg);
@@ -601,7 +601,7 @@ public static class Primitives {
      }
 
      public static void newDynEnvSlot(Machine vm) {
-         SchemeValue arg = vm.Pop();
+         object arg = vm.Pop();
          uint slotID = vm.DynamicEnvironment.MakeDynamicVariable(arg);
          vm.Push(vm.VAL = new Integer((int)slotID)); // TODO: get rid of cast
      }
@@ -613,7 +613,7 @@ public static class Primitives {
 
      public static void setDynEnvSlot(Machine vm) {
          Integer slotID = (Integer)vm.Pop();
-         SchemeValue val = vm.Pop();
+         object val = vm.Pop();
          vm.DynamicEnvironment.Set((uint)slotID.Value, val); // TODO: get rid of cast
          vm.VAL = SchemeValue.Void;
          
@@ -637,7 +637,7 @@ public static class Primitives {
 
      public static void canBeDouble(Machine vm) {
          // NOTE: this is just here to try hooking up TypeDescriptor...Predicate
-         SchemeValue arg = vm.Pop();
+         object arg = vm.Pop();
          vm.Push(vm.VAL = Jig.Types.TypeDescriptor.Double.Predicate(arg));
      }
 }
@@ -678,12 +678,12 @@ public class Primitive : SchemeValue, ICallable {
     }
     public override string Print() => $"#<procedure {Name}>";
 
-    public static Primitive TypePredicate(Func<SchemeValue, Bool> func, string name) {
+    public static Primitive TypePredicate(Func<object, Bool> func, string name) {
         
         return new Primitive(name, PrimitiveProcedure, 1, true);
 
         void PrimitiveProcedure(Machine vm) {
-            SchemeValue arg = vm.Pop();
+            object arg = vm.Pop();
             vm.Push(vm.VAL = func(arg));
         }
     }
@@ -692,7 +692,7 @@ public class Primitive : SchemeValue, ICallable {
         return new Primitive($"can-be-{desc.ClrType.Name}?", PrimitiveProcedure, 1, true);
 
         void PrimitiveProcedure(Machine vm) {
-            SchemeValue arg = vm.Pop();
+            object arg = vm.Pop();
             vm.Push(vm.VAL = desc.Predicate(arg));
         }
     }

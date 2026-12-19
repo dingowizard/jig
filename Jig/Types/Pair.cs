@@ -4,9 +4,9 @@ namespace Jig;
 
 public class Pair : SchemeValue, IPair {
 
-    public static IPair Cons(SchemeValue car, SchemeValue cdr) => cdr.Prepend(car);
+    public static IPair Cons(object car, object cdr) => new Pair(car, cdr);
 
-    internal Pair(SchemeValue car, SchemeValue cdr) {
+    internal Pair(object car, object cdr) {
         Car = car;
         Cdr = cdr;
     }
@@ -29,18 +29,18 @@ public class Pair : SchemeValue, IPair {
     }
 
 
-    public SchemeValue Car {get; set;}
-    public SchemeValue Cdr {get; set;}
+    public object Car {get; set;}
+    public object Cdr {get; set;}
 
     public override string Print() {
         StringBuilder sb = new("(");
         Pair pair = this;
-        sb.Append(pair.Car.Print());
+        sb.Append(SchemeValue.PrintValue(pair.Car));
         while (pair.Cdr is Pair cdr) {
             pair = cdr;
-            sb.Append(" " + pair.Car.Print());
+            sb.Append(" " + SchemeValue.PrintValue(pair.Car));
         }
-        sb.Append(" . " + pair.Cdr.Print() + ")");
+        sb.Append(" . " + SchemeValue.PrintValue(pair.Cdr) + ")");
         return sb.ToString();
 
     }

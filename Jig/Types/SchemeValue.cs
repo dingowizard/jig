@@ -13,7 +13,7 @@ public abstract class SchemeValue : IObject {
 
     public abstract string Print();
 
-    public virtual IPair Prepend(SchemeValue car) => new Pair(car, this);
+    public virtual IPair Prepend(object car) => new Pair(car, this);
 
     public static bool IsSymbol(SchemeValue ast)
     {
@@ -57,6 +57,14 @@ public abstract class SchemeValue : IObject {
     }
 
     public virtual IClass Class {get; set;}
+    public static string PrintValue(object o) {
+        switch (o) {
+            case SchemeValue sv: return sv.Print();
+            case bool b: return b ? "#t" : "#f";
+            case null: return "null";
+            default: return o.ToString() ?? string.Empty;
+        } 
+    }
 }
 
 public abstract class Keyword : Symbol {

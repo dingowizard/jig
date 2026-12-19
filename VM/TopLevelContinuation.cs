@@ -9,7 +9,7 @@ public class TopLevelContinuation : Continuation {
 
     public override void Pop(Machine vm) {
         // Console.WriteLine("Toplevel!");
-        var results = new System.Collections.Generic.List<SchemeValue>();
+        var results = new System.Collections.Generic.List<object>();
         while (vm.SP > 0) {
             results.Add(vm.Pop());
         }

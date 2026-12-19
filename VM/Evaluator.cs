@@ -35,13 +35,13 @@ public class Evaluator : IEvaluator<Machine> {
         }
         var compiler = new Compiler(); // should class be static?
         var code = compiler.CompileExprForREPL(transformerLambdaExpr, Environment);
-        SchemeValue result = List.Null;
+        object result = List.Null;
         Runtime.Load(code, Environment, Cont);
         Runtime.Run();
         Procedure proc = result as Procedure ?? throw new Exception("a transformer should evaluate to a procedure");
         return new Transformer(proc, Runtime);
         
-        void Cont(SchemeValue[] forms) => result = forms[0];
+        void Cont(object[] forms) => result = forms[0];
     }
     
     
@@ -116,7 +116,7 @@ public class Evaluator : IEvaluator<Machine> {
         Runtime.Run();
     }
 
-    public static void DefaultContinuation(SchemeValue[] results)
+    public static void DefaultContinuation(object[] results)
     {
         // TODO: this should use the default output port
         // TODO: Evaluator should have a field and an option for passing a continuation to its constructor
@@ -124,7 +124,7 @@ public class Evaluator : IEvaluator<Machine> {
         foreach (var val in results) {
             if (val is not SchemeValue.VoidType) {
                 // File.AppendAllLines("/home/dave/lan/projects/Jig/log.txt", [form.Print()]);
-                Console.WriteLine(val.Print());
+                Console.WriteLine(SchemeValue.PrintValue(val));
             }
         }
     }

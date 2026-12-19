@@ -8,7 +8,7 @@ public class RecordTypeDescriptor : Record {
         Parent = parent;
         Fields = fields;
     }
-    public RecordTypeDescriptor(IEnumerable<SchemeValue> fields)
+    public RecordTypeDescriptor(IEnumerable<object> fields)
         : base(Base, fields) // TODO: these fields aren't the same as the fields of the rtd are they?
     {
         // TODO: it's bad that we're doing argument checking here.
@@ -110,7 +110,7 @@ public class RecordTypeDescriptor : Record {
         throw new Exception($"record access: expected record of type {this.Name} but got {record.RecordTypeDescriptor!.Name}");
     }
 
-    public virtual Func<SchemeValue, Bool> Predicate()
+    public virtual Func<object, Bool> Predicate()
     {
         return (arg) =>
         {
@@ -122,7 +122,7 @@ public class RecordTypeDescriptor : Record {
         };
     }
 
-    public virtual Func<SchemeValue, SchemeValue> Accessor(Integer i)
+    public virtual Func<object, object> Accessor(Integer i)
     {
         if (i.Value >= Fields.Length)
         {

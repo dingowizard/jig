@@ -1,6 +1,6 @@
 namespace Jig;
 
-public abstract class List<T> : List, IEnumerable<T> where T : SchemeValue
+public abstract class List<T> : List, IEnumerable<T>
 {
     IEnumerator<T> IEnumerable<T>.GetEnumerator() {
         List theList = this;

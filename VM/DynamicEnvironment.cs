@@ -7,13 +7,13 @@ public abstract class DynamicEnvironment {
 
     protected static uint nextID = 0;
     
-    protected abstract HashSet<(uint id, SchemeValue val)> Frame {get;}
+    protected abstract HashSet<(uint id, object val)> Frame {get;}
 
-    public abstract SchemeValue LookUp(uint id);
+    public abstract object LookUp(uint id);
     
-    public abstract void Set(uint id, SchemeValue schemeValue);
+    public abstract void Set(uint id, object schemeValue);
 
-    public uint MakeDynamicVariable(SchemeValue schemeValue) {
+    public uint MakeDynamicVariable(object schemeValue) {
         Frame.Add((nextID, schemeValue));
         return nextID++;
     }
@@ -32,22 +32,22 @@ public abstract class DynamicEnvironment {
         }
 
         public override DynamicEnvironment Copy() {
-            return new TopLevel(new HashSet<(uint id, SchemeValue val)>(Frame));
+            return new TopLevel(new HashSet<(uint id, object val)>(Frame));
         }
 
-        private TopLevel(HashSet<(uint id, SchemeValue val)> frame) {
+        private TopLevel(HashSet<(uint id, object val)> frame) {
             Frame = frame;
         }
 
-        protected override HashSet<(uint id, SchemeValue val)> Frame {get;}
+        protected override HashSet<(uint id, object val)> Frame {get;}
         
-        public override SchemeValue LookUp(uint id) {
-            (uint _, SchemeValue val) match = Frame.FirstOrDefault(pair => pair.id == id);
+        public override object LookUp(uint id) {
+            (uint _, object val) match = Frame.FirstOrDefault(pair => pair.id == id);
             return match.val ?? throw new Exception($"key {id} not found in dynamic environment");
         }
         
-        public override void Set(uint id, SchemeValue schemeValue) {
-            (uint _, SchemeValue val) match = Frame.FirstOrDefault(pair => pair.id == id);
+        public override void Set(uint id, object schemeValue) {
+            (uint _, object val) match = Frame.FirstOrDefault(pair => pair.id == id);
             if (match.val is null) {
                 throw new Exception($"key {id} not found in dynamic environment");
             }
@@ -65,10 +65,10 @@ public abstract class DynamicEnvironment {
         }
 
         public override DynamicEnvironment Copy() {
-            return new Nested(Parent, new HashSet<(uint id, SchemeValue val)>(Frame));
+            return new Nested(Parent, new HashSet<(uint id, object val)>(Frame));
         }
 
-        private Nested(DynamicEnvironment parent, HashSet<(uint id, SchemeValue val)> frame) {
+        private Nested(DynamicEnvironment parent, HashSet<(uint id, object val)> frame) {
             Parent = parent;
             Frame = frame;
                 
@@ -76,15 +76,15 @@ public abstract class DynamicEnvironment {
         
         public DynamicEnvironment Parent {get;}
 
-        protected override HashSet<(uint id, SchemeValue val)> Frame {get;}
+        protected override HashSet<(uint id, object val)> Frame {get;}
         
-        public override SchemeValue LookUp(uint id) {
-            (uint _, SchemeValue val) match = Frame.FirstOrDefault(pair => pair.id == id);
+        public override object LookUp(uint id) {
+            (uint _, object val) match = Frame.FirstOrDefault(pair => pair.id == id);
             return match.val ?? Parent.LookUp(id);
         }
         
-        public override void Set(uint id, SchemeValue schemeValue) {
-            (uint _, SchemeValue val) match = Frame.FirstOrDefault(pair => pair.id == id);
+        public override void Set(uint id, object schemeValue) {
+            (uint _, object val) match = Frame.FirstOrDefault(pair => pair.id == id);
             if (match.val is null) {
                 Parent.Set(id, schemeValue);
             } else {
