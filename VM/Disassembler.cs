@@ -1,3 +1,4 @@
+using Jig;
 using Sys = System.Collections.Generic;
 using Jig.Expansion;
 namespace VM;
@@ -5,13 +6,13 @@ namespace VM;
 public static class Disassembler {
 
     public static string[] Disassemble(Template template) {
-        List<string> literals = ["***LITERALS***"];
-        literals.AddRange(template.Literals.Select((t, i) => $"{i:D5}\t{t.Print()}"));
+        Sys.List<string> literals = ["***LITERALS***"];
+        literals.AddRange(template.Literals.Select((t, i) => $"{i:D5}\t{SchemeValue.PrintValue(t)}"));
         literals.Add("--------------------------");
-        List<string> globals = ["***VARS***"];
+        Sys.List<string> globals = ["***VARS***"];
         globals.AddRange(template.Vars.Select(p => $"\t{p.Symbol.Print()}"));
         globals.Add("--------------------------");
-        List<string> instructions = [
+        Sys.List<string> instructions = [
             "***INSTRUCTIONS***",
             "ADDR\tOPCODE\tARG",
             "----\t------\t---"
@@ -22,7 +23,7 @@ public static class Disassembler {
 
     }
     
-    public static string Decode(int lineNo, ulong instr, Jig.SchemeValue[] literals, Parameter[] bindings) {
+    public static string Decode(int lineNo, ulong instr, object[] literals, Parameter[] bindings) {
         OpCode opCode = (OpCode)(instr >> 56);
         ulong operand = instr & 0x00FFFFFFFFFFFFFF;
         int index = (int)(instr & 0x00000000FFFFFFFF);
@@ -43,7 +44,7 @@ public static class Disassembler {
             case OpCode.NewCall:
                 return $"{lineNo:D3}\tCALL";
             case OpCode.Lit:
-                return $"{lineNo:D3}\tLIT\t{operand:D3} ; {literals[operand].Print()}";
+                return $"{lineNo:D3}\tLIT\t{operand:D3} ; {SchemeValue.PrintValue(literals[operand])}";
             case OpCode.PushContinuationForArg:
                 return $"{lineNo:D3}\tCONTA\t{operand:D3}";
             case OpCode.PushContinuationForNonTailBody:

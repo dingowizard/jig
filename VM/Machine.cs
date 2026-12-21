@@ -21,7 +21,7 @@ public class Machine : IRuntime {
         RuntimeEnvironment = ENVT;
         // TODO: no need for dictionary
         CoreSyntax = FreshCoreSyntax().Rules.Select(kvp => (kvp.Key, kvp.Value) ).ToArray();
-        Stack = new SchemeValue[stackSize];
+        Stack = new object[stackSize];
         // TODO: replace Template with ulong[] Instructions and Literals
         // NOTE: this will affect the Disassembler and debugging.
         // maybe hold off until we figure out debug table and stack tracing
@@ -103,7 +103,14 @@ public class Machine : IRuntime {
         if (SP == _stackSize) {
             throw new Exception("stack is full");
         }
-        Stack[SP] = val;
+        try {
+
+            Stack[SP] = val;
+        }
+        catch {
+            Console.WriteLine($"val = {val}, a {val.GetType()}");
+            throw;
+        }
         SP++;
         // Console.WriteLine($"pushed {val.Print()}. stack = {StackToList().Print()}");
     }

@@ -11,7 +11,7 @@ public class Compiler {
         int scopeLevel = 0,
         int startLine = 0) {
 
-        Sys.List<SchemeValue> literals = [];
+        Sys.List<object> literals = [];
         Sys.List<Parameter> bindings = [];
 
         DoFirstPassOneForm(bindings, x, ctEnv);
@@ -27,7 +27,7 @@ public class Compiler {
 
     private ulong[] Compile(ParsedForm x,
         Environment ctEnv,
-        Sys.List<SchemeValue> literals,
+        Sys.List<object> literals,
         Sys.List<Parameter> bindings,
         Context context,
         int scopeLevel,
@@ -71,7 +71,7 @@ public class Compiler {
         // return CodeForContext([], context);
         return [];
     }
-    private ulong[] CompileBegin(ParsedBegin begin, Environment ctEnv, Sys.List<SchemeValue> literals,
+    private ulong[] CompileBegin(ParsedBegin begin, Environment ctEnv, Sys.List<object> literals,
         Sys.List<Parameter> bindings,
         Context context, int scopeLevel, int startLine)
     {
@@ -94,7 +94,7 @@ public class Compiler {
 
     private ulong[] CompileSet(ParsedSet setForm,
         Environment ctEnv,
-        Sys.List<SchemeValue> literals,
+        Sys.List<object> literals,
         Sys.List<Parameter> bindings,
         Context context,
         int scopeLevel,
@@ -140,7 +140,7 @@ public class Compiler {
     
     private ulong[] CompileDefinition(ParsedDefine defForm,
         Environment ctEnv,
-        Sys.List<SchemeValue> literals,
+        Sys.List<object> literals,
         Sys.List<Parameter> bindings,
         Context context,
         int scopeLevel,
@@ -211,7 +211,7 @@ public class Compiler {
 
     private ulong[] CompileIfExpr(ParsedIf ifExpr,
         Environment ctEnv,
-        Sys.List<SchemeValue> literals,
+        Sys.List<object> literals,
         Sys.List<Parameter> bindings,
         Context context,
         int scopeLevel,
@@ -236,7 +236,7 @@ public class Compiler {
 
     public Template CompileSequence(ParsedForm[] sequence,
         Environment ctEnv,
-        Sys.List<SchemeValue> literals,
+        Sys.List<object> literals,
         Sys.List<Parameter> bindings,
         int scopeLevel,
         int startLine = 0)
@@ -258,10 +258,10 @@ public class Compiler {
 
     public ulong[] CompileLit(
         ParsedLiteral literal,
-        Sys.List<SchemeValue> literals,
+        Sys.List<object> literals,
         Context context)
     {
-        var constExpr = (SchemeValue)Syntax.ToDatum(literal.Quoted);
+        var constExpr = Syntax.ToDatum(literal.Quoted);
         if (!literals.Contains(constExpr)) {
            literals.Add(constExpr); 
         }
@@ -346,7 +346,7 @@ public class Compiler {
 
     public ulong[] CompileLambdaExpr(ParsedLambda lambdaExpr,
         Environment ctEnv,
-        Sys.List<SchemeValue> literals,
+        Sys.List<object> literals,
         Context context,
         int scopeLevel,
         int startLine = 0,
@@ -381,7 +381,7 @@ public class Compiler {
         var body = CompileSequence(
             lambdaExpr.Bodies,
             ctEnv,
-            new Sys.List<SchemeValue>(),
+            new Sys.List<object>(),
             bindings,
             ++scopeLevel,
             codes.Count());
@@ -401,7 +401,7 @@ public class Compiler {
 
     public ulong[] CompileApplication(ParsedApplication app,
         Environment ctEnv,
-        Sys.List<SchemeValue> literals,
+        Sys.List<object> literals,
         Sys.List<Parameter> bindings,
         Context context,
         int scopeLevel,
@@ -445,7 +445,7 @@ public class Compiler {
     }
     public Template CompileFile(ParsedForm[] parsedFile, Environment cte) {
         
-        Sys.List<SchemeValue> literals = [];
+        Sys.List<object> literals = [];
         Sys.List<Parameter> bindings = [];
 
         Sys.List<ulong> instructions = [];

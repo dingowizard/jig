@@ -4,7 +4,7 @@ using Jig.Expansion;
 namespace VM;
 
 public class Template : SchemeValue { // TODO: is this a scheme value? should it ever be returned by eval?
-    public Template(int numVarsForScope, ulong[] code, Parameter[] vars, SchemeValue[] lits, int requiredParameterCount, bool hasRestParameter) {
+    public Template(int numVarsForScope, ulong[] code, Parameter[] vars, object[] lits, int requiredParameterCount, bool hasRestParameter) {
         // TODO: should this be a subtype of Template?
         Literals = lits;
         Vars = vars; // top vars and lexical vars declared at scopes outside this one
@@ -15,7 +15,7 @@ public class Template : SchemeValue { // TODO: is this a scheme value? should it
         CallSites = []; // TODO: something else
     }
 
-    public Template(ulong[] code, Parameter[] vars, SchemeValue[] lits) {
+    public Template(ulong[] code, Parameter[] vars, object[] lits) {
         Literals = lits;
         Vars = vars; // top vars and lexical vars declared at scopes outside this one
         Code = code;
@@ -34,7 +34,7 @@ public class Template : SchemeValue { // TODO: is this a scheme value? should it
     public bool  HasRestParameter { get; }
     
     public int NumVarsForScope { get; }
-    public Jig.SchemeValue[] Literals { get; }
+    public object[] Literals { get; }
     public Parameter[] Vars { get; }
     
     public CompileTimeCallSite[] CallSites { get; }
