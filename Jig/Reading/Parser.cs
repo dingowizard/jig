@@ -187,7 +187,7 @@ public class Parser {
         }
 
         if (tokenStream.Peek() is Token.CloseParen) {
-            cdr = List.Null;
+            cdr = syntax ? SyntaxList.Null : List.Null;
             return Pair.Cons(car, cdr);
         }
         cdr = ParsePair(tokenStream, syntax);

@@ -16,6 +16,13 @@ public abstract class SyntaxList : List<Syntax> {
         public override bool IsEmpty => true;
         public override bool Equals(object? o) =>  o is List { IsEmpty: true };
 
+        public override IPair Prepend(object car) {
+            if (car is Syntax stx) {
+                
+                return (IPair)SyntaxList.FromParams(stx);
+            } else throw new Exception();
+        }
+
 
         public override int GetHashCode()
         {

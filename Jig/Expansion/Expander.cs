@@ -83,7 +83,7 @@ public class Expander
                 return new SemiParsedApplication(stxList, syntax.SrcLoc );
             }
 
-            throw new NotImplementedException($"couldn't expand {syntax.Print()}, a {syntax.GetType()}");
+            throw new NotImplementedException($"couldn't expand {syntax.Print()}, a {syntax.GetType()}. syntax-e(syntax) is {Syntax.E(syntax)} a {Syntax.E(syntax).GetType()}");
 
         }
     }

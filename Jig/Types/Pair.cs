@@ -4,7 +4,13 @@ namespace Jig;
 
 public class Pair : SchemeValue, IPair {
 
-    public static IPair Cons(object car, object cdr) => new Pair(car, cdr);
+    public static IPair Cons(object car, object cdr) {
+        if (cdr is SchemeValue sv) {
+            return sv.Prepend(car);
+        } else {
+            return new Pair(car, cdr);
+        }
+    }
 
     internal Pair(object car, object cdr) {
         Car = car;
