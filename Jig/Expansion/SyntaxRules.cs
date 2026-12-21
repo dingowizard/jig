@@ -36,7 +36,7 @@ internal static partial class Builtins {
             var enumerable = clauses as Clause[] ?? clauses.ToArray();
             SchemeValue elseBranch =
             enumerable.Length == 1 ?
-            NewList(NewSym("error"), new String($"syntax-rules: couldn't find a match."), toMatch) :
+            NewList(NewSym("error"), $"syntax-rules: couldn't find a match.", toMatch) :
             IfsFromClauses(toMatch, enumerable.Skip(1));
 
             var thisClause = enumerable[0];
@@ -349,7 +349,7 @@ internal static partial class Builtins {
 
             }
 
-            private SchemeValue MakeCondition(SchemeValue toMatch, SchemeValue forVar, Syntax pattern, int ellipsisDepth = 0)
+            private object MakeCondition(SchemeValue toMatch, SchemeValue forVar, Syntax pattern, int ellipsisDepth = 0)
             {
                 if (pattern is Syntax.Literal constant) {
                     return NewList(NewSym("eqv?"), NewList(NewSym("syntax-e"), toMatch), (SchemeValue)constant.Expression);
@@ -369,7 +369,7 @@ internal static partial class Builtins {
                                 NewList(new Symbol("symbol=?"), NewList(NewSym("quote"), sym), NewList(NewSym("syntax-e"), toMatch)),
                                 NewLit(false));
                         } 
-                        return NewLit(true);
+                        return true;
                     case SyntaxList.NonEmpty stxList:
                         // Console.Error.WriteLine($"In {Pattern} \n\tMakeCondition: found list \n\t{stxList} in {toMatch}");
                         return 
@@ -464,13 +464,13 @@ internal static partial class Builtins {
         return new Symbol(name);
     }
 
-    internal static List NewList(params SchemeValue[] forms) {
+    internal static List NewList(params object[] forms) {
         return forms.ToJigList();
 
     }
 
-    internal static Bool NewLit(bool b) {
-        return b ? Bool.True : Bool.False;
+    internal static bool NewLit(bool b) {
+        return b;
     }
 
 

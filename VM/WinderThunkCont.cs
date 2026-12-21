@@ -79,7 +79,7 @@ public static class WinderThunkCont
             // we need to discard any results returned from the last in- or out-thunk
             vm.SP = vm.FP;
             // and the stored FP should be just under the stack pointer
-            vm.FP = (uint)((Integer)vm.Pop()).Value;
+            vm.FP = (uint)vm.Pop();
             vm.Winders = SavedContinuation.SavedWinders.Copy();
             vm.VAL = SavedContinuation;
             vm.Call();

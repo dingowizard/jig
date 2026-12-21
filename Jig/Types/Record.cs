@@ -63,8 +63,8 @@ public class Record : Vector {
 
             RTD = rtd; // note: the ConstructorDescriptor is a record that has two rtds: its own and
                         // a field that contains the RTD for the record it is the constructor of (RTD)
-            if (fields.ElementAt(1) is Bool b) {
-                if (b == Bool.True) {
+            if (fields.ElementAt(1) is bool b) {
+                if (b) {
                     throw new Exception($"make-record-constructor-descriptor: expected second argument to be #f or a record constructor descriptor. Got: {fields.ElementAt(1)}");
                 }
             } else if (fields.ElementAt(1) is ConstructorDescriptor parent) {
@@ -110,10 +110,10 @@ public class Record : Vector {
             new RecordTypeDescriptor(
                 List.NewList(
                     new Symbol("rcd"),
-                    Bool.False,
-                    Bool.False,
-                    Bool.False,
-                    Bool.False,
+                    false,
+                    false,
+                    false,
+                    false,
                     new Vector()));
     }
 }

@@ -4,8 +4,6 @@ using Jig;
 using Jig.Expansion;
 using Jig.Types;
 using Jig.Types.MOP;
-using Char = Jig.Char;
-using String = Jig.String;
 
 namespace VM;
 
@@ -47,25 +45,26 @@ public static class Primitives {
     }
 
     public static void uncheckedBinOpAdd(Machine vm) {
-        Number n1 = (Number)vm.Pop();
-        Number n2 = (Number)vm.Pop();
+        // TODO: replace these temporary arithmetic procedures with branching logic on number types
+        dynamic n1 = vm.Pop();
+        dynamic n2 = vm.Pop();
         vm.Push(vm.VAL = n1 + n2);
     }
     
     public static void uncheckedBinOpGT(Machine vm) {
-        Number n1 = (Number)vm.Pop();
-        Number n2 = (Number)vm.Pop();
+        dynamic n1 = vm.Pop();
+        dynamic n2 = vm.Pop();
         vm.Push(vm.VAL = n1 > n2);
     }
     
     public static void uncheckedBinOpLT(Machine vm) {
-        Number n1 = (Number)vm.Pop();
-        Number n2 = (Number)vm.Pop();
+        dynamic n1 = vm.Pop();
+        dynamic n2 = vm.Pop();
         vm.Push(vm.VAL = n1 < n2);
     }
     public static void uncheckedBinOpMul(Machine vm) {
-        Number n1 = (Number)vm.Pop();
-        Number n2 = (Number)vm.Pop();
+        dynamic n1 = vm.Pop();
+        dynamic n2 = vm.Pop();
         vm.Push(vm.VAL = n1 * n2);
     }
     
@@ -103,8 +102,9 @@ public static class Primitives {
     // TODO: make this unchecked
     public static void zeroP(Machine vm) {
         object schemeValue = vm.Pop();
-        if (schemeValue is Number number) {
-            vm.Push(vm.VAL = (number == Integer.Zero));
+        if (SchemeValue.IsNumber(schemeValue)) {
+            // TODO: get rid of dynamic
+            vm.Push(vm.VAL = ((dynamic)schemeValue) == 0);
             return;
         }
         throw new Exception($"zero?: expected argument to be number, got {schemeValue}");
@@ -125,7 +125,7 @@ public static class Primitives {
     private static void eqvp(Machine vm) {
         object form1 = vm.Pop();
         object form2 = vm.Pop();
-        vm.Push(vm.VAL = form1.Equals(form2) ? Bool.True : Bool.False);
+        vm.Push(vm.VAL = form1.Equals(form2));
         return;
     }
 
@@ -156,7 +156,7 @@ public static class Primitives {
 
         Syntax stx = vm.Pop() as Syntax ?? throw new Exception();
         if (Syntax.E(stx) is not SyntaxList syntaxList) {
-            vm.Push(vm.VAL = Bool.False);
+            vm.Push(vm.VAL = false);
             return;
         }
         vm.Push(vm.VAL = syntaxList);
@@ -176,14 +176,14 @@ public static class Primitives {
 
     public static void uncheckedBinOpDiv(Machine vm) {
         
-        Number n1 = (Number)vm.Pop();
-        Number n2 = (Number)vm.Pop();
+        dynamic n1 = vm.Pop();
+        dynamic n2 = vm.Pop();
         vm.Push(vm.VAL = n1 / n2);
     }
     public static void uncheckedBinOpNumEq(Machine vm) {
         
-        Number n1 = (Number)vm.Pop();
-        Number n2 = (Number)vm.Pop();
+        dynamic n1 = vm.Pop();
+        dynamic n2 = vm.Pop();
         vm.Push(vm.VAL = n1 == n2);
     }
 
@@ -208,7 +208,7 @@ public static class Primitives {
 
     private static void pair_p(Machine vm) {
         object arg = vm.Pop();
-        vm.VAL = arg is IPair ? Bool.True : Bool.False;
+        vm.VAL = arg is IPair;
         vm.Push(vm.VAL);
         return;
     }
@@ -217,7 +217,7 @@ public static class Primitives {
 
     private static void list_p(Machine vm) {
         object arg = vm.Pop();
-        vm.VAL = arg is List ? Bool.True : Bool.False;
+        vm.VAL = arg is List;
         vm.Push(vm.VAL);
         return;
     }
@@ -227,22 +227,22 @@ public static class Primitives {
         if (vm.SP <= vm.FP) {
             throw new Exception("-: expected at least one argument");
         }
-        object arg0 = vm.Pop();
+        dynamic arg0 = vm.Pop();
         if (vm.SP == vm.FP) {
-            vm.Push(vm.VAL = Integer.Zero - (Number)arg0 );
+            vm.Push(vm.VAL = 0 - arg0 );
             return;
         }
         while (vm.SP != vm.FP) {
-            Number n = (Number)vm.Pop();
-            arg0 = (Number)arg0 - n;
+            dynamic n = vm.Pop();
+            arg0 -= n;
         }
         vm.Push(vm.VAL = arg0);
         return;
     }
 
     public static void uncheckedBinOpMinus(Machine vm) {
-        Number n1 = (Number)vm.Pop();
-        Number n2 = (Number)vm.Pop();
+        dynamic n1 = vm.Pop();
+        dynamic n2 = vm.Pop();
         vm.Push(vm.VAL = n1 - n2);
     }
 
@@ -272,7 +272,7 @@ public static class Primitives {
             vm.Push(vm.VAL = xs.NullP);
             return;
         }
-        vm.Push(vm.VAL = Bool.False);
+        vm.Push(vm.VAL = false);
         return;
     
     }
@@ -294,7 +294,7 @@ public static class Primitives {
 
     private static void symbolp(Machine vm) {
         object arg = vm.Pop();
-        vm.VAL = arg is Symbol ? Bool.True : Bool.False;
+        vm.VAL = arg is Symbol;
         vm.Push(vm.VAL);
         return;
         
@@ -307,7 +307,7 @@ public static class Primitives {
         object arg2 = vm.Pop();
         Symbol sym1 = arg1 as Symbol ?? throw new Exception("symbol=?: expected both arguments to be symbols");
         Symbol sym2 = arg2 as Symbol ?? throw new Exception("symbol=?: expected both arguments to be symbols");
-        vm.VAL = sym1.Equals(sym2) ? Bool.True : Bool.False;
+        vm.VAL = sym1.Equals(sym2);
         vm.Push(vm.VAL);
         return;
 
@@ -320,12 +320,12 @@ public static class Primitives {
         // TODO: should use a Port rather than the CLR Console.Write
         var arg = vm.Pop();
         switch (arg) {
-            case String str:
-                Console.Write(str.Value);
+            case string str:
+                Console.Write(str);
                 vm.Push(vm.VAL = SchemeValue.Void);
                 return;
-            case Char ch:
-                Console.Write(ch.Value);
+            case char ch:
+                Console.Write(ch);
                 vm.Push(vm.VAL = SchemeValue.Void);
                 return;
             default:
@@ -344,12 +344,12 @@ public static class Primitives {
         // TODO: should use a Port rather than the CLR Console.Write
         var arg = vm.Pop();
         switch (arg) {
-            case String str:
-                Console.WriteLine(str.Value);
+            case string str:
+                Console.WriteLine(str);
                 vm.Push(vm.VAL = SchemeValue.Void);
                 return;
-            case Char ch:
-                Console.WriteLine(ch.Value);
+            case char ch:
+                Console.WriteLine(ch);
                 vm.Push(vm.VAL = SchemeValue.Void);
                 return;
             default:
@@ -381,14 +381,17 @@ public static class Primitives {
     }
 
     public static void vectorRef(Machine vm) {
+        // TODO: all of this and stuff like it should just be imported from Vector
         Vector vector = vm.Pop() as Vector ?? throw new Exception("vector-ref: expected first argument to be a vector.");
         var second = vm.Pop();
-        Integer index = second as Integer ?? throw new Exception($"vector-ref: expected second argument to be an integer. Got {SchemeValue.PrintValue(second)}, a {second.GetType()}");
-        if (vector.TryGetAtIndex(index, out object? x)) {
-            vm.Push(vm.VAL = x);
-            return;
+        if (second is int index) {
+            if (vector.TryGetAtIndex(index, out object? x)) {
+                vm.Push(vm.VAL = x);
+                return;
+            }
+            throw new Exception("vector-ref: index out of range.");
         }
-        throw new Exception("vector-ref: index out of range.");
+        throw new Exception("vector-ref: expected second argument to be an integer..");
     }
     
     public static void vectorLength(Machine vm) {
@@ -397,42 +400,42 @@ public static class Primitives {
     }
 
     public static void numberP(Machine vm) {
-        vm.Push(vm.VAL = vm.Pop() is Number ? Bool.True : Bool.False);
+        vm.Push(vm.VAL = SchemeValue.IsNumber(vm.Pop()));
     }
 
     public static void integerP(Machine vm) {
-        vm.Push(vm.VAL = vm.Pop() is Integer ? Bool.True : Bool.False);
+        vm.Push(vm.VAL = vm.Pop() is int); // TODO: other integer types (uint, BigNumber)
     }
     public static void charP(Machine vm) {
-        vm.Push(vm.VAL = vm.Pop() is Char ? Bool.True : Bool.False);
+        vm.Push(vm.VAL = vm.Pop() is char);
     }
     
     public static void stringP(Machine vm) {
-        vm.Push(vm.VAL = vm.Pop() is String ? Bool.True : Bool.False);
+        vm.Push(vm.VAL = vm.Pop() is string);
     }
     
     public static void procedureP(Machine vm) {
         object arg = vm.Pop();
         if (arg is Procedure) {
-            vm.Push(vm.VAL = Bool.True);
+            vm.Push(vm.VAL = true);
             return;
         }
         if (arg is Primitive) {
             // TODO: make an ICallable
-            vm.Push(vm.VAL = Bool.True);
+            vm.Push(vm.VAL = true);
             return;
         }
         if (arg is SavedContinuation) {
-            vm.Push(vm.VAL = Bool.True);
+            vm.Push(vm.VAL = true);
             return;
         }
-        vm.Push(vm.VAL = Bool.False);
+        vm.Push(vm.VAL = false);
     }
     
     public static void vectorP(Machine vm) {
         // TODO: should vector? return #f when given a record?
         // The standard does not require this, but many implementations do it
-        vm.Push(vm.VAL = vm.Pop() is Vector ? Bool.True : Bool.False);
+        vm.Push(vm.VAL = vm.Pop() is Vector);
     }
 
     public static void values(Machine vm) { }
@@ -457,10 +460,10 @@ public static class Primitives {
         }
         if (args.Count() != 1) throw new Exception( $"record-type-descriptor?: expected a single argument but got {args.Count()}");
         if (args.ElementAt(0) is RecordTypeDescriptor) {
-            vm.Push(vm.VAL = Bool.True);
+            vm.Push(vm.VAL = true);
             return;
         }
-        vm.Push(vm.VAL = Bool.False);
+        vm.Push(vm.VAL = false);
 
     }
     public static void record_constructor_descriptor_p(Machine vm) {
@@ -470,10 +473,10 @@ public static class Primitives {
         }
         if (args.Count() != 1) throw new Exception( $"record-constructor-descriptor?: expected a single argument but got {args.Count()}");
         if (args.ElementAt(0) is Record.ConstructorDescriptor) {
-            vm.Push(vm.VAL = Bool.True);
+            vm.Push(vm.VAL = true);
             return;
         }
-        vm.Push(vm.VAL = Bool.False);
+        vm.Push(vm.VAL = false);
 
     }
 
@@ -490,10 +493,10 @@ public static class Primitives {
     public static void record_p(Machine vm) { // (Eg (record? pt) => #t
         var arg = vm.Pop();
         if (arg is Record) {
-            vm.Push(vm.VAL = Bool.True);
+            vm.Push(vm.VAL = true);
             return;
         }
-        vm.Push(vm.VAL = Bool.False);
+        vm.Push(vm.VAL = false);
 
     }
 
@@ -508,10 +511,10 @@ public static class Primitives {
     public static void condition_p(Machine vm) {
         var arg = vm.Pop();
         if (arg is Condition) {
-            vm.Push(vm.VAL = Bool.True);
+            vm.Push(vm.VAL = true);
             return;
         }
-        vm.Push(vm.VAL = Bool.False);
+        vm.Push(vm.VAL = false);
     }
 
     public static void messageCondition_p(Machine vm) {
@@ -520,7 +523,7 @@ public static class Primitives {
             vm.Push(vm.VAL = Message.Predicate(c));
             return;
         }
-        vm.Push(vm.VAL = Bool.False);
+        vm.Push(vm.VAL = false);
     }
     public static void makeMessageConditionUnsafe(Machine vm) {
         String arg = (String)vm.Pop();
@@ -556,7 +559,7 @@ public static class Primitives {
         if (arg1 is not RecordTypeDescriptor rtd) {
             throw new Exception($"record-predicate: expected argument to be a record type descriptor but got {arg1}");
         }
-        if (arg2 is not Integer i) {
+        if (arg2 is not int i) {
             throw new Exception($"record-predicate: expected second argument to be an integer but got {arg2}");
         }
         void Accessor(Machine machine) {
@@ -603,43 +606,43 @@ public static class Primitives {
      public static void newDynEnvSlot(Machine vm) {
          object arg = vm.Pop();
          uint slotID = vm.DynamicEnvironment.MakeDynamicVariable(arg);
-         vm.Push(vm.VAL = new Integer((int)slotID)); // TODO: get rid of cast
+         vm.Push(vm.VAL =  (int)slotID); // TODO: get rid of cast
      }
 
      public static void getDynEnvVal(Machine vm) {
-         Integer slotID = (Integer)vm.Pop();
-         vm.Push(vm.VAL = vm.DynamicEnvironment.LookUp((uint)slotID.Value)); // TODO: get rid of cast
+         int slotID = (int)vm.Pop();
+         vm.Push(vm.VAL = vm.DynamicEnvironment.LookUp((uint)slotID)); // TODO: get rid of cast
      }
 
      public static void setDynEnvSlot(Machine vm) {
-         Integer slotID = (Integer)vm.Pop();
+         int slotID = (int)vm.Pop();
          object val = vm.Pop();
-         vm.DynamicEnvironment.Set((uint)slotID.Value, val); // TODO: get rid of cast
+         vm.DynamicEnvironment.Set((uint)slotID, val); // TODO: get rid of cast
          vm.VAL = SchemeValue.Void;
          
      }
 
      public static void exit(Machine vm) {
-         Integer status = (Integer)vm.Pop();
-         System.Environment.Exit(status.Value);
+         int status = (int)vm.Pop();
+         System.Environment.Exit(status);
      }
 
      public static void modulo0(Machine vm) {
-         Integer n1 = (Integer)vm.Pop();
-         Integer n2 = (Integer)vm.Pop();
+         int n1 = (int)vm.Pop();
+         int n2 = (int)vm.Pop();
          vm.Push(vm.VAL = n1 % n2);
      }
      public static void modulo(Machine vm) {
-         Integer n1 = (Integer)vm.Pop();
-         Integer n2 = (Integer)vm.Pop();
-         vm.Push(vm.VAL = Integer.Mod(n1, n2));
+         int n1 = (int)vm.Pop();
+         int n2 = (int)vm.Pop();
+         vm.Push(vm.VAL = n1 % n2); // TODO: this is wrong. test will fail
      }
 
-     public static void canBeDouble(Machine vm) {
-         // NOTE: this is just here to try hooking up TypeDescriptor...Predicate
-         object arg = vm.Pop();
-         vm.Push(vm.VAL = Jig.Types.TypeDescriptor.Double.Predicate(arg));
-     }
+     // public static void canBeDouble(Machine vm) {
+     //     // NOTE: this is just here to try hooking up TypeDescriptor...Predicate
+     //     object arg = vm.Pop();
+     //     vm.Push(vm.VAL = Jig.Types.TypeDescriptor.Double.Predicate(arg));
+     // }
 }
 
 public delegate void PrimitiveProcedure(Machine vm);
@@ -678,7 +681,7 @@ public class Primitive : SchemeValue, ICallable {
     }
     public override string Print() => $"#<procedure {Name}>";
 
-    public static Primitive TypePredicate(Func<object, Bool> func, string name) {
+    public static Primitive TypePredicate(Func<object, bool> func, string name) {
         
         return new Primitive(name, PrimitiveProcedure, 1, true);
 
@@ -690,10 +693,15 @@ public class Primitive : SchemeValue, ICallable {
     public static Primitive TypePredicate(TypeDescriptor desc) {
         
         return new Primitive($"can-be-{desc.ClrType.Name}?", PrimitiveProcedure, 1, true);
-
+    
         void PrimitiveProcedure(Machine vm) {
             object arg = vm.Pop();
-            vm.Push(vm.VAL = desc.Predicate(arg));
+            if (arg is SchemeValue sv) {
+                
+                vm.Push(vm.VAL = desc.Predicate(sv));
+            } else {
+                vm.Push(vm.VAL = true);
+            }
         }
     }
     

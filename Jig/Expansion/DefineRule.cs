@@ -13,7 +13,7 @@ public partial class CoreParseRules {
         }
         
         if (stxList.Rest is not SyntaxList.NonEmpty { First: Identifier id } rest)
-            throw new Exception($"malformed define: {Syntax.ToDatum(syntax).Print()} ");
+            throw new Exception($"malformed define: {SchemeValue.PrintValue(Syntax.ToDatum(syntax))} ");
         Parameter binding;
         if (context.TryResolve(id, out var parameter) && context.ScopeLevel == 0) {
             // this is a top-level/module-level define, so maybe we are re-defining 

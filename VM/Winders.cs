@@ -59,7 +59,7 @@ public class Winders {
         }
 
         ws = vm.Winders;
-        int length = ws._list.Length.Value - commonTail.Length.Value;
+        int length = ws._list.Length- commonTail.Length;
         // Console.WriteLine($"DoWinders: found {length} out-thunks");
         for (int i = length - 1; i >= 0; i--) { 
             // Array.ForEach(Disassembler.Disassemble(((Winder)ws._list.ElementAt(i)).Out.Template), Console.WriteLine);
@@ -72,8 +72,8 @@ public class Winders {
 
     private List CommonTail(Winders winders, Winders vmWinders)
     {
-        int lx = winders._list.Length.Value;
-        int ly = vmWinders._list.Length.Value;
+        int lx = winders._list.Length;
+        int ly = vmWinders._list.Length;
         List x = lx > ly ? winders._list.Skip(lx - ly).ToJigList() : winders._list;
         List y = ly > lx ? vmWinders._list.Skip(lx - ly).ToJigList() : vmWinders._list;
         while (x is List.NonEmpty propX && y is List.NonEmpty propY && !x.Equals(y))
@@ -101,7 +101,7 @@ public class Winders {
         
     }
 
-    internal int Length => _list.Length.Value;
+    internal int Length => _list.Length;
 
     private static Winder[] UnShared(Winders source, Winders other) {
         Console.WriteLine($"before unshared: source.Length = {source.Length}, other = {other.Length}");

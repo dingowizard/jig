@@ -16,9 +16,9 @@ public class ConditionRTD : RecordTypeDescriptor {
             List.NewList(
                 new Symbol("&condition"),
                 Base, // parent rtd. TODO: is this the right parent-rtd for &condition?
-                Bool.False, // uid
-                Bool.False, // sealed
-                Bool.False, // opaque
+                false, // uid
+                false, // sealed
+                false, // opaque
                 new Vector()
             )
         )
@@ -30,29 +30,29 @@ public class ConditionRTD : RecordTypeDescriptor {
     public ConditionRTD(Symbol name, RecordTypeDescriptor parent, Tuple<Symbol, bool>[] fields) : base (name, parent, fields) {}
     
     public ConditionRTD(string name, RecordTypeDescriptor parent)
-        : base (List.NewList(new Symbol(name), parent, Bool.False, Bool.False, Bool.False, new Vector())) {}
+        : base (List.NewList(new Symbol(name), parent, false, false, false, new Vector())) {}
     
-    public override Func<SchemeValue, Bool> Predicate() {
+    public override Func<object, bool> Predicate() {
         
         return (arg) => {
             if (arg is not Condition condition) {
-                return Bool.False;
+                return false;
             }
             if (arg is CompoundCondition compound) {
                 foreach (var c in compound.SimpleConditions) {
                     Debug.Assert(c.RecordTypeDescriptor is not null);
-                    if (c.RecordTypeDescriptor.IsOfMe(c).Equals(Bool.True)) {
+                    if (c.RecordTypeDescriptor.IsOfMe(c).Equals(true)) {
                         // TODO: could this possibly be null? why?
-                        return Bool.True;
+                        return true;
                     }
                 }
-                return Bool.False;
+                return false;
             }
             return IsOfMe(condition);
         };
     }
 
-    public Func<Condition, SchemeValue> Accessor(Func<SchemeValue, SchemeValue> proc) {
+    public Func<Condition, SchemeValue> Accessor(Func<object, object> proc) {
 
         return (arg) => {
 

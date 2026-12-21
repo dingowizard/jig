@@ -37,7 +37,7 @@ public class LiteralExprTypeDescriptor<T> : TypeDescriptor where T : notnull {
     public LiteralExprTypeDescriptor() {
         ClrType = typeof(T);
         Predicate = (sv) => {
-            return sv is LiteralExpr<T> ? Bool.True : Bool.False;
+            return sv is LiteralExpr<T>;
         };
         ConvertArg = (sv) => {
             LiteralExpr<T>? litX = sv as LiteralExpr<T>;

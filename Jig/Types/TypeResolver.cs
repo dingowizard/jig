@@ -5,29 +5,24 @@ namespace Jig.Types;
 public class TypeResolver {
 
     public TypeDescriptor Resolve(Type clrType) {
-        if (clrType == typeof(int)) return TypeDescriptor.Int32;
-        if (clrType == typeof(double)) return TypeDescriptor.Double;
-        if (clrType == typeof(string)) return TypeDescriptor.String;
-        if (clrType == typeof(bool)) return TypeDescriptor.Boolean;
-        if (clrType == typeof(char)) return TypeDescriptor.Char;
+        // if (clrType == typeof(int)) return TypeDescriptor.Int32;
+        // if (clrType == typeof(double)) return TypeDescriptor.Double;
+        // if (clrType == typeof(string)) return TypeDescriptor.String;
+        // if (clrType == typeof(bool)) return TypeDescriptor.Boolean;
         if (clrType == typeof(SchemeValue)) return TypeDescriptor.SchemeValue; // TODO: make this a static property on SchemeValue
-        if (clrType == typeof(String)) return String.TypeDescriptor;
         if (clrType == typeof(Symbol)) return Symbol.TypeDescriptor;
-        if (clrType == typeof(Char)) return Char.TypeDescriptor;
-        if (clrType == typeof(Bool)) return Bool.TypeDescriptor;
-        if (clrType == typeof(Integer)) return Integer.TypeDescriptor;
         if (clrType == typeof(Vector)) return  Vector.TypeDescriptor;
         // if (clrType == typeof(string[])) return TypeDescriptor.ArrayString;
         
         if (_typeCache.TryGetValue(clrType, out var tDesc)) return tDesc;
 
-        if (clrType.IsArray) {
-            var elementType = clrType.GetElementType();
-            var td = TypeDescriptorForArray(elementType); 
-            _typeCache.Add(clrType, td);
-            return td;
-            
-        }
+        // if (clrType.IsArray) {
+        //     var elementType = clrType.GetElementType();
+        //     var td = TypeDescriptorForArray(elementType); 
+        //     _typeCache.Add(clrType, td);
+        //     return td;
+        //     
+        // }
 
         if (clrType.IsConstructedGenericType && !clrType.IsInterface) {
             // Type genTypeDef = clrType.GetGenericTypeDefinition();
@@ -68,9 +63,9 @@ public class TypeResolver {
         _typeCache.Add(clrType, literalTypeDescriptor);
         return literalTypeDescriptor;
     }
-    private TypeDescriptor TypeDescriptorForArray(Type? elementType) {
-        return new ArrayTypeDescriptor(Resolve(elementType));
-    }
+    // private TypeDescriptor TypeDescriptorForArray(Type? elementType) {
+    //     return new ArrayTypeDescriptor(Resolve(elementType));
+    // }
 
     private Dictionary<Type, TypeDescriptor> _typeCache = new Dictionary<Type, TypeDescriptor>();
     

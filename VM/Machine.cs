@@ -2,7 +2,6 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Jig;
 using Jig.Expansion;
-using String = Jig.String;
 namespace VM;
 
 
@@ -229,10 +228,10 @@ public class Machine : IRuntime {
                     VAL = Pop();
                     continue;
                 case OpCode.PushFP:
-                    Push(new Integer((int)FP)); // TODO: FP can be too big?
+                    Push(FP); // TODO: FP can be too big?
                     continue;
                 case OpCode.PopFP:
-                    FP = (uint)((Integer)Pop()).Value;
+                    FP = (uint)Pop();
                     continue;
                 case OpCode.SPToFP:
                     FP = SP;
@@ -340,7 +339,7 @@ public class Machine : IRuntime {
                             // then call the first thunk
                             // when we get to the saved continuation itself, after doing the winders, 
                             // we need to pop the fp off the stack
-                            Push(new Integer((int)FP));
+                            Push(FP);
                             FP = SP;
                             CONT = wThunk.Continuation;
                             VAL = wThunk.Thunk;
@@ -387,7 +386,7 @@ public class Machine : IRuntime {
                             CONT = cont.SavedWinders.DoWinders(this, cont);
                             if (CONT is not WinderThunkCont.ThunkCont wThunk)
                                 throw new Exception( "if winders aren't equal, we SHOULD have a WinderThunk (or BaseCont?)");
-                            Push(new Integer((int)FP));
+                            Push(FP);
                             FP = SP;
                             CONT = wThunk.Continuation;
                             VAL = wThunk.Thunk;
@@ -474,7 +473,8 @@ public class Machine : IRuntime {
                     PC = IR & 0x00FFFFFFFFFFFFFF;
                     continue;
                 case OpCode.JumpIfFalse:
-                    if (Bool.False.Equals(Pop())) {
+                    // TODO: is it necessary to test first that Pop() is bool?
+                    if (Pop().Equals(false)) {
                         PC = IR & 0x00FFFFFFFFFFFFFF;
                     }
                     continue;
@@ -546,7 +546,7 @@ public class Machine : IRuntime {
                             CONT = TopLevelSavedContinuation.SavedWinders.DoWinders(this, TopLevelSavedContinuation);
                             if (CONT is not WinderThunkCont.ThunkCont wThunk)
                                 throw new Exception( "if winders aren't equal, we SHOULD have a WinderThunk (or BaseCont?)");
-                            Push(new Integer((int)FP));
+                            Push(FP);
                             FP = SP;
                             CONT = wThunk.Continuation;
                             VAL = wThunk.Thunk;
@@ -560,7 +560,7 @@ public class Machine : IRuntime {
                     // This is used inside the template for apply
                     // we're expected not to remove anything from the stack. Just add one bool
                     Debug.Assert(Stack.Length >= 1);
-                    Push(Stack[SP - 1] is ICallable ? Bool.True : Bool.False);
+                    Push(Stack[SP - 1] is ICallable);
                     continue;
                 case OpCode.Swap:
                     Debug.Assert(Stack.Length >= 2);
@@ -577,15 +577,11 @@ public class Machine : IRuntime {
                     // where they have been popped off and a new value can be pushed on
                     ICallable op = (ICallable)Stack[SP - 2];
                     List xs = (List)Stack[SP - 1];
-                    if (ArgsAreBad(op, xs)) {
-                        Push(Bool.False);
-                    } else {
-                        Push(Bool.True);
-                    }
+                    Push(ArgsAreBad(op, xs));
                     continue;
                 case OpCode.IsSavedContinuation:
                     Debug.Assert(Stack.Length >= 2);
-                    Push(Stack[SP - 2] is SavedContinuation ? Bool.True : Bool.False);
+                    Push(Stack[SP - 2] is SavedContinuation);
                     continue;
                 case OpCode.IsPrimitive:
                     // stack:
@@ -594,7 +590,7 @@ public class Machine : IRuntime {
                     // <------- SP
                     Debug.Assert(Stack.Length >= 2);
                     // Console.WriteLine($"In OpCode.IsPrimitive: Stack[SP - 2] = {Stack[SP - 2].Print()}, a {Stack[SP - 2].GetType()}");
-                    Push(Stack[SP - 2] is Primitive ? Bool.True : Bool.False);
+                    Push(Stack[SP - 2] is Primitive);
                     continue;
                 case OpCode.IsClrCall:
                     // stack:
@@ -603,7 +599,7 @@ public class Machine : IRuntime {
                     // <------- SP
                     Debug.Assert(Stack.Length >= 2);
                     // Console.WriteLine($"In OpCode.IsPrimitive: Stack[SP - 2] = {Stack[SP - 2].Print()}, a {Stack[SP - 2].GetType()}");
-                    Push(Stack[SP - 2] is ClrPrimitive ? Bool.True : Bool.False);
+                    Push(Stack[SP - 2] is ClrPrimitive);
                     continue;
                     
                 case OpCode.ApplySavedContinuation: {
@@ -619,7 +615,7 @@ public class Machine : IRuntime {
                         CONT = kont.SavedWinders.DoWinders(this, kont);
                         if (CONT is not WinderThunkCont.ThunkCont wThunk)
                             throw new Exception( "if winders aren't equal, we SHOULD have a WinderThunk (or BaseCont?)");
-                        Push(new Integer((int)FP));
+                        Push(FP);
                         FP = SP;
                         CONT = wThunk.Continuation;
                         VAL = wThunk.Thunk;
@@ -835,7 +831,7 @@ public class Machine : IRuntime {
 
     }
     private static (bool atleast, int expected, int actual) BadArgsInfo(ICallable calla, List argus) {
-        int len = argus.Length.Value;
+        int len = argus.Length;
             if (calla.HasRest) {
                 return (true, calla.Required, len);
             }
@@ -899,9 +895,9 @@ public class Machine : IRuntime {
     }
     private static bool ArgsAreBad(ICallable op, List xs) {
         if (op.HasRest) {
-            return (xs.Length.Value < op.Required);
+            return (xs.Length < op.Required);
         }
-        return (xs.Length.Value != op.Required);
+        return (xs.Length != op.Required);
     }
     
     private bool ArgsAreBad(ICallable callable, out (bool atleast, int expected, int actual) valueTuple) {

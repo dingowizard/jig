@@ -18,7 +18,7 @@ public class Condition : Record {
             
     }
     
-    public Condition(ConditionRTD rtd, IEnumerable<SchemeValue> fields) : base(rtd, fields) {
+    public Condition(ConditionRTD rtd, IEnumerable<object> fields) : base(rtd, fields) {
         ConditionRtd = rtd;
     }
 
@@ -35,7 +35,7 @@ public class Condition : Record {
         int n = 0;
         foreach (var field in RecordTypeDescriptor.Fields) {
 
-            fields.Add(field.Item1.Name + ": " + Elements[n].Print());
+            fields.Add(field.Item1.Name + ": " + SchemeValue.PrintValue(Elements[n]));
             n++;
 
 
@@ -116,13 +116,13 @@ public class CompoundCondition : Condition {
 
 public class Message : Condition {
     
-    private readonly String MessageString;
+    private readonly string MessageString;
     
-    public static Func<Condition, SchemeValue> StringAccessor = ConditionRTD.Message.Accessor(((RecordTypeDescriptor)ConditionRTD.Message).Accessor(Integer.Zero));
+    public static Func<Condition, object> StringAccessor = ConditionRTD.Message.Accessor(((RecordTypeDescriptor)ConditionRTD.Message).Accessor(0));
 
-    public static Func<SchemeValue, Bool> Predicate = ConditionRTD.Message.Predicate();
+    public static Func<SchemeValue, bool> Predicate = ConditionRTD.Message.Predicate();
     public Func<Condition, SchemeValue> MessageAccessor() {
-        return this.ConditionRtd.Accessor(this.RecordTypeDescriptor!.Accessor(Integer.Zero));
+        return this.ConditionRtd.Accessor(this.RecordTypeDescriptor!.Accessor(0));
     }
 
     public Message(String msg) : base(ConditionRTD.Message, [msg]) {

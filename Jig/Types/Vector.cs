@@ -4,7 +4,7 @@ using Jig.Types;
 
 namespace Jig;
 
-public class Vector : SchemeValue, IEnumerable<SchemeValue>, IHasTypeDescriptor {
+public class Vector : SchemeValue, IEnumerable<object>, IHasTypeDescriptor {
 
     public Vector() {
         Elements = [];
@@ -15,28 +15,23 @@ public class Vector : SchemeValue, IEnumerable<SchemeValue>, IHasTypeDescriptor 
         Elements = [.. xs];
     }
 
-    public bool TryGetAtIndex(Integer i, [NotNullWhen(returnValue: true)] out object? result) {
-        if (i.Value >= Elements.Length) {
+    public bool TryGetAtIndex(int i, [NotNullWhen(returnValue: true)] out object? result) {
+        if (i >= Elements.Length) {
             result = null;
             return false;
-        } else {
-            result = Elements[i.Value];
-            return true;
         }
+        result = Elements[i];
+        return true;
 
     }
 
-    public Integer Length {
-        get {
-            return new Integer(Elements.Length);
-        }
-    }
+    public int Length => Elements.Length;
 
     public object[] Elements {get;}
 
-    public override string Print() => $"#({string.Join(' ', this.Select(x => x.Print()))})";
+    public override string Print() => $"#({string.Join(' ', this.Select(x => SchemeValue.PrintValue(x)))})";
 
-    public IEnumerator<SchemeValue> GetEnumerator() {
+    public IEnumerator<object> GetEnumerator() {
         foreach (var x in Elements) {
             yield return x;
         }

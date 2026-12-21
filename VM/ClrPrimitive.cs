@@ -78,7 +78,7 @@ public class ClrPrimitive : SchemeValue, ICallable {
         return Expression.Call(
             typeof(Enumerable)
                 .GetMethod("ToArray")!
-                .MakeGenericMethod(typeof(Jig.SchemeValue)),
+                .MakeGenericMethod(typeof(object)),
             listParam);
     }
 

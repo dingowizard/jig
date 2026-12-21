@@ -34,9 +34,9 @@ public abstract class SyntaxList : List<Syntax> {
         internal override SchemeValue GetFirst() => First;
         internal override List GetRest() => Rest;
 
-        SchemeValue IPair.Car => First;
+        object IPair.Car => First;
 
-        SchemeValue IPair.Cdr => Rest;
+        object IPair.Cdr => Rest;
 
         public override bool Equals(object? obj) => obj switch {
             null => false,
@@ -50,7 +50,7 @@ public abstract class SyntaxList : List<Syntax> {
         }
     }
 
-    public override IPair Prepend(SchemeValue car) {
+    public override IPair Prepend(object car) {
         if (car is Syntax stx)
             return SyntaxList.Cons(stx, this);
         return new List.NonEmpty(car, this);

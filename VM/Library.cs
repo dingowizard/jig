@@ -2,7 +2,6 @@ using System.Reflection;
 using Jig;
 using Jig.Expansion;
 using Jig.IO;
-using String = Jig.String;
 
 namespace VM;
 
@@ -71,9 +70,7 @@ public class Library : ILibrary {
 
     }
 
-    private static Jig.String StringFromSymbol(Symbol symbol) {
-        return new Jig.String(symbol.Name);
-    }
+    private static string StringFromSymbol(Symbol symbol) => symbol.Name;
 
     static Library() {
         int index = 0;

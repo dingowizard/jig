@@ -15,7 +15,7 @@ public class BuiltinTransformer  : Transformer {
         
         SyntaxList stxList = Syntax.E(stx) as SyntaxList ?? throw new Exception("and: syntax should expand to list");
         if (stxList.Count<Syntax>() == 1) { // E.g. (and)
-            return new Syntax.Literal(Bool.True);
+            return new Syntax.Literal(true);
         }
         if (stxList.Count<Syntax>() == 2) { // Eg (and 1)
             return stxList.ElementAt<Syntax>(1);
@@ -30,7 +30,7 @@ public class BuiltinTransformer  : Transformer {
                     }.Concat(stxList.Skip<Syntax>(2))),
 
                     new SrcLoc()),
-                new Syntax.Literal(Bool.False)),
+                new Syntax.Literal(false)),
             stx.SrcLoc);
     }
 
@@ -41,7 +41,7 @@ public class BuiltinTransformer  : Transformer {
             throw new Exception($"quasiquote: expected exactly one argument");
         }
         Syntax arg = stxList.ElementAt<Syntax>(1);
-        SchemeValue argE = Syntax.E(arg);
+        object argE = Syntax.E(arg);
         if (argE is List.Empty ||
             argE is not IPair) {
             return new Syntax(SyntaxList.FromParams(new Identifier(new Symbol("quote")),
@@ -112,7 +112,7 @@ public class BuiltinTransformer  : Transformer {
             }
             if (Syntax.E(macroArgs.First) is not SyntaxList literals) {
                 if (Syntax.E(macroArgs.First) is not List { IsEmpty: true }) {
-                    throw new Exception($"syntax-rules: expected first subform to be a list, but got {Syntax.E(macroArgs.First).Print()}");
+                    throw new Exception($"syntax-rules: expected first subform to be a list, but got {SchemeValue.PrintValue(Syntax.E(macroArgs.First))}");
                 }
                 literals = SyntaxList.FromParams();
 

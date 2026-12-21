@@ -98,9 +98,9 @@ public class ReflectionLibrary : ILibrary {
 
     }
 
-    private static SchemeValue SetProcedureFromPropertyInfo(PropertyInfo propertyInfo) {
+    private static object SetProcedureFromPropertyInfo(PropertyInfo propertyInfo) {
         var result = InterOp.GlobalInterOp.ProcedureForSetter(propertyInfo);
-        return result != null ? result : Bool.False;
+        return result != null ? result : false;
 
     }
     private static SchemeValue ProcedureFromMethodInfo(string typeName, string methodName, string[] parameterTypes) {

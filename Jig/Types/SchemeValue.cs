@@ -13,6 +13,16 @@ public abstract class SchemeValue : IObject {
 
     public abstract string Print();
 
+    public static bool IsNumber(object v) {
+        switch (v) {
+            case int _: return true;
+            case double _: return true;
+            case uint _: return true;
+            case float _: return true;
+            default: return false;
+        }
+    }
+
     public virtual IPair Prepend(object car) => new Pair(car, this);
 
     public static bool IsSymbol(SchemeValue ast)

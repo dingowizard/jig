@@ -4,7 +4,6 @@ using System.Text;
 using Jig;
 using Jig.Expansion;
 using Jig.Types;
-using String = Jig.String;
 namespace VM;
 
 public class InterOp : IInterOp {
@@ -67,7 +66,7 @@ public class InterOp : IInterOp {
                 string name = type.Name + "." + Enum.GetName(type, enumVal);
                 int enumInt = (int)enumVal;
                 var bg = new Binding(new Jig.Expansion.Parameter(new Symbol(name), [], 0, indexForBinding++, null),
-                    new Location(new Integer(enumInt)));
+                    new Location(enumInt));
                 bindings.Add(bg);
             }
             return bindings.ToArray(); // TODO: we're sure enum type can't have any of the below?
@@ -82,7 +81,7 @@ public class InterOp : IInterOp {
         // import type predicate, eg., System.DateTime? 
         // checks whether a SchemeValue is a LiteralExpr<System.DateTime>
         Type litExprType = typeof(LiteralExpr<>).MakeGenericType(type);
-        var typePredProc = Primitive.TypePredicate((sv) => litExprType.IsInstanceOfType(sv) ? Bool.True : Bool.False, type.FullName + "?");
+        var typePredProc = Primitive.TypePredicate((sv) => litExprType.IsInstanceOfType(sv), type.FullName + "?");
         var typePredBinding = new Binding(new Jig.Expansion.Parameter(new Symbol(type.FullName + "?"), [], 0, indexForBinding++, null),
             new Location(typePredProc));
         bindings.Add(typePredBinding);
@@ -110,7 +109,7 @@ public class InterOp : IInterOp {
             var arr = methodGroup.ToArray();
             string fullName = arr[0].ReflectedType.Name + "."  +  arr[0].Name; 
             // Console.WriteLine($"trying to import {fullName}");
-            SchemeValue clrProcedure = Bool.False;
+            object clrProcedure = false;
             try {
                 clrProcedure = ProcedureFromMethodGroup(arr);
             } catch (Exception x) {
@@ -211,12 +210,8 @@ public class InterOp : IInterOp {
     private static readonly Type[] _typesWeKnow = [
         typeof(SchemeValue),
         typeof(SchemeValue[]),
-        typeof(String),
-        typeof(Integer),
         typeof(Symbol),
         typeof(Vector),
-        typeof(Bool),
-        typeof(Jig.Char),
         typeof(int),
         typeof(double),
         typeof(string),
@@ -416,7 +411,7 @@ public class InterOp : IInterOp {
         return new ParsedApplication(
             [
                 new ParsedVariable.TopLevel(new Identifier(new Symbol("=")), Library.Core.FindParameter("="), null),
-                new ParsedLiteral(new Identifier(new Symbol("quote")), new Syntax.Literal(new Integer(l))),
+                new ParsedLiteral(new Identifier(new Symbol("quote")), new Syntax.Literal(l)),
                 lengthOfXs,
             ], null);
     }
@@ -453,7 +448,7 @@ public class InterOp : IInterOp {
                 new Syntax(new Symbol("if")),
                 PredicateApplicationFromType(methodBase.ReflectedType, new ParsedVariable.Lexical(new Identifier(parameters.ElementAt(0).Symbol), parameters.ElementAt(0), null)),
                 ConditionForOverrideAux(toList, parameters.Skip(1)),
-                new ParsedLiteral(new Syntax(new Symbol("quote")), new Syntax.Literal(Bool.False)));
+                new ParsedLiteral(new Syntax(new Symbol("quote")), new Syntax.Literal(false)));
         }
         return ConditionForOverrideAux(toList, parameters);
     }
@@ -461,12 +456,12 @@ public class InterOp : IInterOp {
     private ParsedForm ConditionForOverrideAux(IEnumerable<ParameterInfo> parameterInfos, IEnumerable<Parameter> parameters) {
         
         if(parameterInfos.Count() != parameters.Count()) throw new Exception("parameter counts don't match");
-        if (parameters.Count() == 0) return new ParsedLiteral(new Syntax(new Symbol("quote")), new Syntax.Literal(Bool.True));
+        if (parameters.Count() == 0) return new ParsedLiteral(new Syntax(new Symbol("quote")), new Syntax.Literal(true));
         return new ParsedIf(
             new Syntax(new Symbol("if")),
             PredicateApplicationFromParameterInfo(parameterInfos.ElementAt(0), new ParsedVariable.Lexical(new Identifier(parameters.ElementAt(0).Symbol), parameters.ElementAt(0), null)),
             ConditionForOverrideAux(parameterInfos.Skip(1), parameters.Skip(1)),
-            new ParsedLiteral(new Syntax(new Symbol("quote")), new Syntax.Literal(Bool.False)));
+            new ParsedLiteral(new Syntax(new Symbol("quote")), new Syntax.Literal(false)));
     }
     
     

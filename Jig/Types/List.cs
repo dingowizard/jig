@@ -12,9 +12,9 @@ public abstract class List : SchemeValue, IEnumerable<object>
     public virtual object First => GetFirst();
     public virtual List Rest => GetRest();
 
-    public Bool NullP => IsEmpty ? Bool.True : Bool.False;
+    public bool NullP => IsEmpty;
 
-    public Integer Length => !IsEmpty ?  Integer.One + GetRest().Length : Integer.Zero;
+    public int Length => !IsEmpty ?  1 + GetRest().Length : 0;
 
     public static Empty Null { get; } = new Empty();
 
@@ -30,7 +30,7 @@ public abstract class List : SchemeValue, IEnumerable<object>
         return new NonEmpty(car, cdr);
     }
 
-    public static List NewList(params SchemeValue[] args)
+    public static List NewList(params object[] args)
     {
         List result = Null;
         for (int index = args.Length - 1; index >= 0; index--)

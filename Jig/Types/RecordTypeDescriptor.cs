@@ -30,9 +30,9 @@ public class RecordTypeDescriptor : Record {
         }
         Name = name;
 
-        if (fields.ElementAt(1) is Bool b)
+        if (fields.ElementAt(1) is bool b)
         {
-            if (b == Bool.True)
+            if (b)
             {
                 throw new Exception(
                     $"make-record-type-descriptor: expected second argument to be #f or a record type descriptor. Got: {fields.ElementAt(1)}"
@@ -54,7 +54,7 @@ public class RecordTypeDescriptor : Record {
         if (fields.ElementAt(5) is not Vector fs)
         {
             throw new Exception(
-                $"make-record-type-descriptor: expected sixth argument to be vector. Got {xs.Print()}, a {xs.GetType()}"
+                $"make-record-type-descriptor: expected sixth argument to be vector. Got {SchemeValue.PrintValue(xs)}, a {xs.GetType()}"
             );
         }
         System.Collections.Generic.List<Tuple<Symbol, bool>> listFields = [];
@@ -87,17 +87,17 @@ public class RecordTypeDescriptor : Record {
     public Tuple<Symbol, bool>[] Fields { get; }
     public new RecordTypeDescriptor? Parent { get; } = null;
 
-    public Bool IsOfMe(Record record) {
+    public bool IsOfMe(Record record) {
         if (object.ReferenceEquals(this, record.RecordTypeDescriptor)) {
-            return Bool.True;
+            return true;
         }
         if (record.Parent is not null) {
             return IsOfMe(record.Parent);
         }
-        return Bool.False;
+        return true;
     }
 
-    private SchemeValue GetField(Record record, int i)
+    private object GetField(Record record, int i)
     {
         if (ReferenceEquals(this, record.RecordTypeDescriptor))
         {
@@ -110,21 +110,21 @@ public class RecordTypeDescriptor : Record {
         throw new Exception($"record access: expected record of type {this.Name} but got {record.RecordTypeDescriptor!.Name}");
     }
 
-    public virtual Func<object, Bool> Predicate()
+    public virtual Func<object, bool> Predicate()
     {
         return (arg) =>
         {
             if (arg is not Record record)
             {
-                return Bool.False;
+                return false;
             }
             return IsOfMe(record);
         };
     }
 
-    public virtual Func<object, object> Accessor(Integer i)
+    public virtual Func<object, object> Accessor(int i)
     {
-        if (i.Value >= Fields.Length)
+        if (i >= Fields.Length)
         {
             // a record with two fields has a rtd with three fields (first is name of rtd)
             // so an index of two would be point to the last field
@@ -141,7 +141,7 @@ public class RecordTypeDescriptor : Record {
                     $"record access: expected argument to be a record but got {arg}"
                 );
             }
-            return GetField(record, i.Value);
+            return GetField(record, i);
         };
     }
 
@@ -156,10 +156,10 @@ public class RecordTypeDescriptor : Record {
             : base(
                 List.NewList(
                     new Symbol("base-rtd"),
-                    Bool.False,
-                    Bool.False,
-                    Bool.False,
-                    Bool.False,
+                    false,
+                    false,
+                    false,
+                    false,
                     new Vector()
                 )
             )

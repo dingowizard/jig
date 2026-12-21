@@ -215,7 +215,7 @@ internal class SemiParsedLiteral : SemiParsedExpression
 
 public abstract class SemiParsedForm : Syntax // note: has to be a syntax because this is what is returned by IExpansionRule
 {
-    public SemiParsedForm(SchemeValue expr, SrcLoc? srcLoc = null) : base(expr, srcLoc)
+    public SemiParsedForm(object expr, SrcLoc? srcLoc = null) : base(expr, srcLoc)
     {
     }
     
@@ -226,6 +226,6 @@ public abstract class SemiParsedDefinition : SemiParsedForm {
     
 }
 public abstract class SemiParsedExpression : SemiParsedForm {
-    public SemiParsedExpression(SchemeValue expr, SrcLoc? srcLoc = null) : base(expr, srcLoc) { }
+    public SemiParsedExpression(object expr, SrcLoc? srcLoc = null) : base(expr, srcLoc) { }
     
 }

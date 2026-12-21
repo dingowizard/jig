@@ -8,8 +8,8 @@ public class Parser {
         return (Syntax?)ParseExpr(tokenStream, syntax: true);
     }
 
-    public static SchemeValue? ParseExpr(TokenStream tokenStream, bool syntax = false) {
-        // TODO: handle comments!
+    public static object? ParseExpr(TokenStream tokenStream, bool syntax = false) {
+        
         var peeked = tokenStream.Peek();
         while (peeked is Token.Comment) {
             tokenStream.Read();
@@ -18,7 +18,7 @@ public class Parser {
         switch (peeked) {
             case Token.Quote quoteToken:
                 tokenStream.Read();
-                SchemeValue? arg = ParseExpr(tokenStream, syntax) ?? throw new Exception("unexpected EOF");
+                object? arg = ParseExpr(tokenStream, syntax) ?? throw new Exception("unexpected EOF");
                 if (syntax) {
                    return new Syntax(SyntaxList.FromParams(new Identifier(Symbol.FromName("quote"), quoteToken.SrcLoc),
                                                            (Syntax)arg),
@@ -28,7 +28,7 @@ public class Parser {
                 }
             case Token.QuasiQuote quasiquoteToken:
                 tokenStream.Read();
-                SchemeValue? quasiArg = ParseExpr(tokenStream, syntax) ?? throw new Exception("unexpected EOF");
+                object? quasiArg = ParseExpr(tokenStream, syntax) ?? throw new Exception("unexpected EOF");
                 if (syntax) {
                    return new Syntax(SyntaxList.FromParams(new Identifier(Symbol.FromName("quasiquote"), quasiquoteToken.SrcLoc),
                                                            (Syntax)quasiArg),
@@ -38,7 +38,7 @@ public class Parser {
                 }
             case Token.UnQuote unquoteToken:
                 tokenStream.Read();
-                SchemeValue? unquoteArg = ParseExpr(tokenStream, syntax) ?? throw new Exception("unexpected EOF");
+                object? unquoteArg = ParseExpr(tokenStream, syntax) ?? throw new Exception("unexpected EOF");
                 if (syntax) {
                    return new Syntax(SyntaxList.FromParams(new Identifier(Symbol.FromName("unquote"), unquoteToken.SrcLoc),
                                                            (Syntax)unquoteArg),
@@ -48,7 +48,7 @@ public class Parser {
                 }
             case Token.UnQuoteSplicing unquoteSplicingToken:
                 tokenStream.Read();
-                SchemeValue? unquoteSplicingArg = ParseExpr(tokenStream, syntax) ?? throw new Exception("unexpected EOF");
+                object? unquoteSplicingArg = ParseExpr(tokenStream, syntax) ?? throw new Exception("unexpected EOF");
                 if (syntax) {
                    return new Syntax(SyntaxList.FromParams(new Identifier(Symbol.FromName("unquote-splicing"), unquoteSplicingToken.SrcLoc),
                                                            (Syntax)unquoteSplicingArg),
@@ -68,7 +68,7 @@ public class Parser {
                         return List.Null;
                     }
                 }
-                SchemeValue pair =  (SchemeValue)ParsePair(tokenStream, syntax);
+                var pair =  ParsePair(tokenStream, syntax);
                 if (tokenStream.Peek() is Token.CloseParen close) {
                     tokenStream.Read();
                     if (syntax) {
@@ -96,9 +96,9 @@ public class Parser {
         }
     }
 
-    private static SchemeValue ParseString(Token.String str, TokenStream tokenStream, bool syntax) {
+    private static object ParseString(Token.String str, TokenStream tokenStream, bool syntax) {
         tokenStream.Read();
-        var x = new String(str.Text[1..^1]);
+        var x = str.Text[1..^1];
         if (syntax) {
             return new Syntax.Literal(x, str.SrcLoc);
         } else {
@@ -106,28 +106,28 @@ public class Parser {
         }
     }
 
-    private static SchemeValue ParseNumber(Token.Number num, TokenStream tokenStream, bool syntax) {
+    private static object ParseNumber(Token.Number num, TokenStream tokenStream, bool syntax) {
         tokenStream.Read();
         if (Int32.TryParse(num.Text, out int i)) {
             if (syntax) {
-                return new Syntax.Literal(new Integer(i), num.SrcLoc);
+                return new Syntax.Literal(i, num.SrcLoc);
             } else {
-                return new Integer(i);
+                return i;
             }
         } else if (Double.TryParse(num.Text, out double d)) {
             if (syntax) {
-                return new Syntax.Literal(new Float(d), num.SrcLoc);
+                return new Syntax.Literal(d, num.SrcLoc);
             } else {
-                return new Float(d);
+                return d;
             }
         } else {
             throw new Exception($"ParseExpr: could not parse number token {num.Text} to number.");
         }
     }
 
-    private static SchemeValue ParseChar(Token.Char cTok, TokenStream tokenStream, bool syntax = false) {
+    private static object ParseChar(Token.Char cTok, TokenStream tokenStream, bool syntax = false) {
         tokenStream.Read();
-        var charExpr = new Char(cTok.Text[2]);
+        var charExpr =cTok.Text[2];
         if (syntax) {
             return new Syntax.Literal(charExpr, cTok.SrcLoc);
         } else {
@@ -135,22 +135,22 @@ public class Parser {
         }
     }
 
-    private static SchemeValue ParseBool(Token tok, TokenStream tokenStream, bool syntax = false) {
+    private static object ParseBool(Token tok, TokenStream tokenStream, bool syntax = false) {
         tokenStream.Read();
         switch (tok) {
             case Token.Bool b:
                 // tokenStream.Read();
                 if (b.Text == "#t" || b.Text == "#true") {
                     if (syntax) {
-                        return new Syntax.Literal(Bool.True, b.SrcLoc);
+                        return new Syntax.Literal(true, b.SrcLoc);
                     } else {
-                        return Bool.True;
+                        return true;
                     }
                 } else if (b.Text == "#f" || b.Text == "#false") {
                     if (syntax) {
-                        return new Syntax.Literal(Bool.False, b.SrcLoc);
+                        return new Syntax.Literal(false, b.SrcLoc);
                     } else {
-                        return Bool.False;
+                        return false;
                     }
                 } else {
                     throw new Exception($"ParseLiteral: couldn't match boolean token {b}");
@@ -161,7 +161,7 @@ public class Parser {
 
     }
 
-    static SchemeValue ParseSymbol(Token.Identifier id, TokenStream tokenStream, bool syntax = false) {
+    static object ParseSymbol(Token.Identifier id, TokenStream tokenStream, bool syntax = false) {
         var tok = tokenStream.Read();
         Debug.Assert(tok is Token.Identifier);
         Symbol sym = Symbol.FromName(id.Text);
@@ -174,11 +174,11 @@ public class Parser {
         // they should be the same. NOTE: no they shouldn't. they are different syntaxes even though they have the same datum
         // see Racket
         // The first one makes two syntax pairs: (stx-pair (#<stx 1> . #<syntax (stx-pair (#<syntax 2> . #<syntax 3>)))
-        SchemeValue car = ParseExpr(tokenStream, syntax) ?? throw new Exception("unexpected EOF");
+        object car = ParseExpr(tokenStream, syntax) ?? throw new Exception("unexpected EOF");
         if (syntax && car is not Syntax) {
             Console.WriteLine($"ParsePair: expected car to be syntax but got {car}, a {car.GetType()}");
         }
-        SchemeValue? cdr;
+        object? cdr;
         if (tokenStream.Peek() is Token.Dot) {
             tokenStream.Read();
             cdr = ParseExpr(tokenStream, syntax);
@@ -190,10 +190,9 @@ public class Parser {
             cdr = List.Null;
             return Pair.Cons(car, cdr);
         }
-        cdr = (SchemeValue)ParsePair(tokenStream, syntax);
+        cdr = ParsePair(tokenStream, syntax);
         if (cdr is null) throw new Exception("unexpected EOF");
         return Pair.Cons(car, cdr);
-
 
     }
 

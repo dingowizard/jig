@@ -18,7 +18,7 @@ public partial class CoreParseRules {
         var stxList = (SyntaxList.NonEmpty)Syntax.E(syntax);
         
         if (stxList.Rest is not SyntaxList.NonEmpty { First: Identifier vr } rt)
-            throw new Exception($"malformed define: {Syntax.ToDatum(syntax).Print()} ");
+            throw new Exception($"malformed define: {SchemeValue.PrintValue(Syntax.ToDatum(syntax))} ");
         var bg = new Parameter(
             vr.Symbol,
             vr.ScopeSet,

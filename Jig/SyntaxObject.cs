@@ -7,18 +7,18 @@ public class Syntax : SchemeValue {
     // TODO: should this be an interface rather than a class? then e.g. Identifier : Symbol, ISyntaxObject
     //
 
-    public override IPair Prepend(SchemeValue car) {
+    public override IPair Prepend(object car) {
         if (car is Syntax stxCar)
             return new SyntaxPair(stxCar, this);
         return new Pair(car, this);
     }
 
-    public static SchemeValue E(Syntax stx) {
+    public static object E(Syntax stx) {
         return stx.Expression;
     }
 
 
-    public static SchemeValue ToDatum(Syntax stx) {
+    public static object ToDatum(Syntax stx) {
         if (stx is Identifier id) {
             return id.Symbol;
         }
@@ -29,7 +29,7 @@ public class Syntax : SchemeValue {
             case SyntaxPair stxPair:
                 return (SchemeValue)Pair.Cons(ToDatum(stxPair.Car), ToDatum(stxPair.Cdr));
             case SyntaxList stxList:
-                return stxList.Select<Syntax, SchemeValue>(ToDatum).ToJigList();
+                return stxList.Select<Syntax, object>(ToDatum).ToJigList();
             case List { IsEmpty: true }:
                 return List.Null;
             case VoidType:
@@ -68,7 +68,7 @@ public class Syntax : SchemeValue {
     //
     // }
 
-    private static void AddScope(SchemeValue schemeValue, Scope scope) {
+    private static void AddScope(object schemeValue, Scope scope) {
         switch (schemeValue) {
             case Syntax stx:
                 AddScope(stx, scope);
@@ -97,7 +97,7 @@ public class Syntax : SchemeValue {
         return;
     }
 
-    private static void RemoveScope(SchemeValue schemeValue, Scope scope) {
+    private static void RemoveScope(object schemeValue, Scope scope) {
         if (schemeValue is Syntax stx) {
             RemoveScope(stx, scope);
             return;
@@ -126,7 +126,7 @@ public class Syntax : SchemeValue {
         return;
     }
 
-    private static void ToggleScope(SchemeValue schemeValue, Scope scope) {
+    private static void ToggleScope(object schemeValue, Scope scope) {
         if (schemeValue is Syntax stx) {
             ToggleScope(stx, scope);
             return;
@@ -158,7 +158,7 @@ public class Syntax : SchemeValue {
     }
 
     public static bool ToList(Syntax stx, [NotNullWhen(returnValue: true)] out SyntaxList? stxList) {
-        SchemeValue e = Syntax.E(stx);
+        object e = Syntax.E(stx);
         if (e is SyntaxList slist) {
             stxList = slist;
             return true;
@@ -195,7 +195,7 @@ public class Syntax : SchemeValue {
                 sb.Append(')');
                 break;
             default:
-                sb.Append(Expression.Print());
+                sb.Append(SchemeValue.PrintValue(Expression));
                 break;
         }
         
@@ -203,7 +203,7 @@ public class Syntax : SchemeValue {
 
     private string StxPrint()
     {
-        return $"#<syntax: {Syntax.ToDatum(this).Print()}>";
+        return $"#<syntax: {SchemeValue.PrintValue(Syntax.ToDatum(this))}>";
     }
 
     public static Syntax FromDatum(SrcLoc? srcLoc, object x) {
@@ -212,11 +212,12 @@ public class Syntax : SchemeValue {
                 return stx;
             case Symbol sym:
                 return new Identifier(sym, srcLoc);
-            case Bool:
-            case Char:
-            case Float:
-            case Integer:
-            case String:
+            case bool:
+            case char:
+            case float:
+            case double:
+            case int:
+            case string:
             case Vector:
                 return new Literal(x, srcLoc);
             case List list:
@@ -231,7 +232,7 @@ public class Syntax : SchemeValue {
     }
 
 
-    public Syntax(SchemeValue expr, SrcLoc? srcLoc = null) {
+    public Syntax(object expr, SrcLoc? srcLoc = null) {
         if (expr is List list) {
             
         }
@@ -240,14 +241,14 @@ public class Syntax : SchemeValue {
     }
 
     public class Literal : Syntax {
-        public Literal(SchemeValue x, SrcLoc? srcLoc = null) : base (x, srcLoc) {}
+        public Literal(object x, SrcLoc? srcLoc = null) : base (x, srcLoc) {}
     }
 
     public override string Print() => StxPrint();
 
     public override string ToString() => StxPrint();
 
-    internal virtual SchemeValue Expression {get;}
+    internal virtual object Expression {get;}
 
     public SrcLoc? SrcLoc {get;}
     // public LexicalContext LexicalContext {get;}

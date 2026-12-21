@@ -24,7 +24,7 @@ public class Transformer : Jig.Expansion.Transformer {
             // Machine.Run();
         }
         catch {
-            Console.WriteLine($"exception while expanding {Syntax.ToDatum(syntax).Print()} @ {syntax.SrcLoc}");
+            Console.WriteLine($"exception while expanding {SchemeValue.PrintValue(Syntax.ToDatum(syntax))} @ {syntax.SrcLoc}");
             throw;
         }
         return result as Syntax ?? throw new Exception("result of transformer should be a syntax");
