@@ -376,6 +376,7 @@ public class Machine : IRuntime {
                         throw new Exception($"trying to call a non-callable: {SchemeValue.PrintValue(VAL)}");
                     }
                     if (ArgsAreBad(callable, out (bool atleast, int expected, int actual) badArgsInfo)) {
+                        Console.WriteLine($"in CallDB for {callable.ToString()}, ArgsAreBad");
                         SetUpRaiseBadArgs(badArgsInfo);
                         Call(true);
                         continue;
@@ -586,7 +587,7 @@ public class Machine : IRuntime {
                     // where they have been popped off and a new value can be pushed on
                     ICallable op = (ICallable)Stack[SP - 2];
                     List xs = (List)Stack[SP - 1];
-                    Push(ArgsAreBad(op, xs));
+                    Push(!ArgsAreBad(op, xs));
                     continue;
                 case OpCode.IsSavedContinuation:
                     Debug.Assert(Stack.Length >= 2);
@@ -712,13 +713,14 @@ public class Machine : IRuntime {
                     ICallable calla = (ICallable)Stack[SP - 1]; // we want this still on the stack
                     (bool atleast, int expected, int actual) = BadArgsInfo(calla, argus);
                     var ass = new AssertionViolation();
-                    var msg = new Message(new String($"wrong number of arguments in call. expected {(atleast ? "at least " : "")}{expected} but got {actual}"));
+                    var sm = $"wrong number of arguments in call. expected {(atleast ? "at least " : "")}{expected} but got {actual}";
+                    var msg = new Message(sm);
                     var continuationCondition = new ContinuationCondition(CONT, ActivationStack.Copy());
                     var compoundCondition = CompoundCondition.Make(ass, msg, continuationCondition);
                     SP = FP;
                     Push(compoundCondition);
                     var p = ENVT.TopLevels.Keys.FirstOrDefault(p => p.Symbol.Name.Equals("raise-continuable"));
-                    Debug.Assert(p is  not null, "for wrong num args: no raise-continuable found in top levels");
+                    Debug.Assert(p is  not null, $"for wrong num args: no raise-continuable found in top levels. for condition : {sm}");
                     var binding = ENVT.TopLevels[p];
                     var v = binding.Location.Value;
                     var raiseProc = v as Procedure;
