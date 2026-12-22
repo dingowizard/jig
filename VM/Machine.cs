@@ -498,12 +498,11 @@ public class Machine : IRuntime {
                     continue;
                 case OpCode.ArgToArgs:
                     var tmp = ENVT.GetArg(IR & 0x00FFFFFFFFFFFFFF);
-                    if (tmp is not IEnumerable<SchemeValue> ys) {
+                    if (tmp is not IEnumerable<object> ys) {
                         throw new Exception($"expected list argument but got {tmp}");
                     }
-                    foreach (var form in ys.Reverse<SchemeValue>()) {
-                        // TODO: barf
-                        Push((SchemeValue)form);
+                    foreach (var form in ys.Reverse()) {
+                        Push(form);
                     }
                     continue;
                 case OpCode.Halt:
