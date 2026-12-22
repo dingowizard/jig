@@ -268,23 +268,26 @@
 
   (define void (lambda () (if #f #f)))
 
-  (define list (lambda xs xs))
+  (define list (lambda xs xs)))
 
 
-  (call/cc
-   (lambda (k)
-     (set! error
-           (lambda (who msg . irritants)
-             (display "error in ")
-             (display who)
-             (display ": ")
-             (display msg)
-             (if (null? irritants)
-                 (void)
-                 (begin
-                   (display " irritant: ")
-                   (display (car irritants)))) ; TODO: what if there are more than one irritant?
-             (newline)
-             (display-stack-trace)
-             (k)))
-     (void))))
+                                        ; TODO: reinstante this.
+;; (call/cc
+;;  (lambda (k)
+;;    (set! error
+;;          (lambda (who msg . irritants)
+;;            (display "error in ")
+;;            (display who)
+;;            (display ": ")
+;;            (display msg)
+;;            (if (null? irritants)
+;;                (void)
+;;                (begin
+;;                  (display " irritant: ")
+;;                  (display (car irritants)))) ; TODO: what if there are more than one irritant?
+;;            (newline)
+;;            (display-stack-trace)
+;;            (k)))
+;;    (void)))
+
+

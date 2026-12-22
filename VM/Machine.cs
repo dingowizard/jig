@@ -465,11 +465,13 @@ public class Machine : IRuntime {
                     }
                     catch (Exception) {
                         var assVio = new AssertionViolation();
-                        var m = new Message(new String($"tried to reference an undefined variable: {Template.Vars[n].Symbol.Print()}."));
+                        var mStr = $"tried to reference an undefined variable: {Template.Vars[n].Symbol.Print()}.";
+                        var m = new Message(mStr);
                         var contCond = new ContinuationCondition(CONT, ActivationStack.Copy());
                         var compCondition = CompoundCondition.Make(assVio, m, contCond);
                         SP = FP; // Why are we destroying this stack frame? would FP = SP be better?
                         Push(compCondition);
+                        Console.WriteLine($"about to goto Condition. {mStr} ");
                         goto Condition;
                     }
                     continue;

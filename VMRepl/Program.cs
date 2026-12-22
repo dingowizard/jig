@@ -55,16 +55,17 @@ public static class Program {
             [".", "./lib"],
             new System.Collections.Generic.List<(Symbol[], ILibrary)>()
             {
-                // new ValueTuple<Symbol[], ILibrary>([new Symbol("core-primitives")], Library.Core),
+                new ValueTuple<Symbol[], ILibrary>([new Symbol("core-primitives")], Library.Core),
                 // new ValueTuple<Symbol[], ILibrary>([new Symbol("jig"), new Symbol("clr"), new Symbol("reflection")], new ReflectionLibrary((InterOp)evaluator.InterOp)), //TODO: get rid of cast
             });
         
         // var jigLib = Library.FromFile("lib/rnrs/base.sls", Reader.ReadSyntax, new VMFactory());
         
-        // var jigLib = Library.FromFile("lib/jig/prelude.sls", Reader.ReadSyntax, new VMFactory());
+        var jigLib = Library.FromFile("lib/jig/prelude.sls", Reader.ReadSyntax, new VMFactory());
         
         // var jigLib = Library.FromFile("lib/jig.sls", Reader.ReadSyntax, new VMFactory());
-        // evaluator.Import(jigLib);
+        // evaluator.Import(Library.Core);
+        evaluator.Import(jigLib);
         // evaluator.Import(jigLib, 1);
         
         
