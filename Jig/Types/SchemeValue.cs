@@ -72,6 +72,7 @@ public abstract class SchemeValue : IObject {
             case SchemeValue sv: return sv.Print();
             case bool b: return b ? "#t" : "#f";
             case char ch: return "#\\" + ch;
+            case string str: return "\"" + str + "\"";
             case null: return "null";
             default: return o.ToString() ?? string.Empty;
         } 

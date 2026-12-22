@@ -163,8 +163,8 @@ public class Machine : IRuntime {
         throw new Exception($"VM: in Call @ {PC - 1}: expected procedure or saved continuation, got {VAL.GetType()}");
     }
 
-    internal SchemeValue[] SaveStackFrameToArray() {
-        var results = new SchemeValue[SP - FP];
+    internal object[] SaveStackFrameToArray() {
+        var results = new object[SP - FP];
         Array.Copy(Stack, FP, results, 0, results.Length);
         return results;
     }
