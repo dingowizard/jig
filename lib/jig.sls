@@ -9,10 +9,10 @@
    integer? ; real-valued? rational-valued? integer-valued? exact? inexact? exact inexact
    = < > ; <= >=
    zero? positive? negative? odd? even? ; finite? infinite? nan?
-   max min + * - / abs div-and-mod div mod div0 mod0 div0-and-mod0 ; gcd lcm numerator denominator
-   truncate floor ceiling round ; rationalize exp log sin cos tan asin acos atan
-   sqrt ; exact-integer-sqrt
-   expt ; real-part imag-part make-rectangular make-polar magnitude angle
+   max min + * - / div-and-mod mod mod0 div0-and-mod0 ; CLR: abs div div0 ; gcd lcm numerator denominator
+                                        ; CLR: truncate floor ceiling round ; rationalize exp log sin cos tan asin acos atan
+                                        ; CLR: sqrt ; exact-integer-sqrt
+                                        ; CLR: expt ; real-part imag-part make-rectangular make-polar magnitude angle
                                         ;  number->string string->number
    not boolean=?
    cons car cdr caar cadr cdar cddr ; caaar caadr cadar cdaar
@@ -57,7 +57,7 @@
                                         ; (jig)
    template
    compose record-constructor-descriptor?
-   get-type get-method procedure<-method
+                                        ; CLR: get-type get-method procedure<-method
    ;; TODO: doesn't some rnrs library export import?
    import)
   (import (for (core-primitives) run)
@@ -80,8 +80,8 @@
           (for (rnrs conditions) expand)
           (for (rnrs exceptions) run)
           (for (rnrs exceptions) expand)
-          (for (rnrs programs) run)
-          (for (jig clr reflection) run))
+          ;; CLR: (for (jig clr reflection) run)
+          (for (rnrs programs) run))
 
   (define compose2
     (lambda (f1 f2)

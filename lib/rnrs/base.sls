@@ -30,15 +30,15 @@
    zero? positive? negative? odd? even? ; finite? infinite? nan?
    max min
    + * - /
-   abs div-and-mod div mod div0 mod0  div0-and-mod0 ;
+   div-and-mod mod mod0 div0-and-mod0 ; CLR: abs div div0
                                         ; gcd lcm
                                         ; numerator denominator
-   truncate floor ceiling round
+                                        ; CLR: truncate floor ceiling round
                                         ;  rationalize
                                         ;  exp log sin cos tan asin acos atan
-   sqrt
+                                        ; CLR: sqrt
                                         ;  exact-integer-sqrt
-   expt
+                                        ; CLR: expt
                                         ;  real-part imag-part make-rectangular make-polar magnitude angle
                                         ;  number->string
                                         ;  string->number
@@ -82,8 +82,8 @@
   (import (for (core-primitives) run)
           (for (core-primitives) expand)
           (for (jig prelude) run)
-          (for (jig prelude) expand)
-          (clr System Math))
+          ;; CLR: (clr System Math)
+          (for (jig prelude) expand))
 
   (define boolean? ; TODO: is eqv? the right test?
     (lambda (x)
@@ -161,27 +161,28 @@
                                         ; Maybe
   
                                         ; TODO: tests for abs, sqrt, expt, floor, ceiling, truncate, round, div, div0
-  (define abs Math.Abs)
+  ;; CLR: these are System.Math procedures, or (div) call one
+  ;; (define abs Math.Abs)
 
-  (define sqrt Math.Sqrt)
+  ;; (define sqrt Math.Sqrt)
 
-  (define expt Math.Pow)
+  ;; (define expt Math.Pow)
 
-  (define floor Math.Floor)
+  ;; (define floor Math.Floor)
 
-  (define ceiling Math.Ceiling)
+  ;; (define ceiling Math.Ceiling)
 
-  (define truncate Math.Truncate)
+  ;; (define truncate Math.Truncate)
 
-  (define round Math.Round)
+  ;; (define round Math.Round)
 
-  (define div
-    (lambda (z1 z2)
-      (if (integer? z1)
-          (if (integer? z2)
-              (floor (/ z1 z2))
-              (error 'div "expected both arguments to be integers." z2))
-          (error 'div "expected both arguments to be integers" z1))))
+  ;; (define div
+  ;;   (lambda (z1 z2)
+  ;;     (if (integer? z1)
+  ;;         (if (integer? z2)
+  ;;             (floor (/ z1 z2))
+  ;;             (error 'div "expected both arguments to be integers." z2))
+  ;;         (error 'div "expected both arguments to be integers" z1))))
 
   (define div-and-mod
     (lambda (z1 z2)
@@ -192,13 +193,14 @@
               (error 'div-and-mod "expected both arguments to be integers." z2))
           (error 'div-and-mod "expected both arguments to be integers" z1))))
 
-  (define div0
-    (lambda (z1 z2)
-      (if (integer? z1)
-          (if (integer? z2)
-              (truncate (/ z1 z2))
-              (error 'div0 "expected both arguments to be integers." z2))
-          (error 'div0 "expected both arguments to be integers" z1))))
+  ;; CLR: calls truncate
+  ;; (define div0
+  ;;   (lambda (z1 z2)
+  ;;     (if (integer? z1)
+  ;;         (if (integer? z2)
+  ;;             (truncate (/ z1 z2))
+  ;;             (error 'div0 "expected both arguments to be integers." z2))
+  ;;         (error 'div0 "expected both arguments to be integers" z1))))
 
   (define div0-and-mod0
     (lambda (z1 z2)
