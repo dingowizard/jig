@@ -121,7 +121,7 @@ public class Message : Condition {
     public static Func<Condition, object> StringAccessor = ConditionRTD.Message.Accessor(((RecordTypeDescriptor)ConditionRTD.Message).Accessor(0));
 
     public static Func<SchemeValue, bool> Predicate = ConditionRTD.Message.Predicate();
-    public Func<Condition, SchemeValue> MessageAccessor() {
+    public Func<Condition, object> MessageAccessor() {
         return this.ConditionRtd.Accessor(this.RecordTypeDescriptor!.Accessor(0));
     }
 

@@ -52,7 +52,7 @@ public class ConditionRTD : RecordTypeDescriptor {
         };
     }
 
-    public Func<Condition, SchemeValue> Accessor(Func<object, object> proc) {
+    public Func<Condition, object> Accessor(Func<object, object> proc) {
 
         return (arg) => {
 
@@ -61,13 +61,13 @@ public class ConditionRTD : RecordTypeDescriptor {
                     Debug.Assert(c.RecordTypeDescriptor is not null);
                     if (ReferenceEquals(c.RecordTypeDescriptor, this)) {
                         // we found a simple record with the right type
-                        return (SchemeValue)proc(c);
+                        return proc(c);
                     }
                 }
                 // TODO: this needs to be wrapped in something that checks to make sure the compound condtion has the right type
                 throw new Exception("called accessor on value of wrong type");
             }
-            return (SchemeValue)proc(arg);
+            return proc(arg);
         };
     }
     
