@@ -59,14 +59,12 @@ public static class Program {
                 // new ValueTuple<Symbol[], ILibrary>([new Symbol("jig"), new Symbol("clr"), new Symbol("reflection")], new ReflectionLibrary((InterOp)evaluator.InterOp)), //TODO: get rid of cast
             });
         
-        // var jigLib = Library.FromFile("lib/rnrs/base.sls", Reader.ReadSyntax, new VMFactory());
         
         var jigLib = Library.FromFile("lib/jig/prelude.sls", Reader.ReadSyntax, new VMFactory());
-        
+        // var jigLib = Library.FromFile("lib/rnrs/base.sls", Reader.ReadSyntax, new VMFactory());
         // var jigLib = Library.FromFile("lib/jig.sls", Reader.ReadSyntax, new VMFactory());
-        // evaluator.Import(Library.Core);
         evaluator.Import(jigLib);
-        // evaluator.Import(jigLib, 1);
+        evaluator.Import(jigLib, 1);
         
         
         

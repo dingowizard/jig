@@ -37,6 +37,12 @@ public class Syntax : SchemeValue {
             case Symbol s: return s; // TODO: why wasn't this caught up above by stx is Identifier?
             case List.NonEmpty xs: // TODO: I think there's something wrong with how Syntax.FromDatum made this stx
                 return xs.Select(x => x is Syntax sx ? ToDatum(sx) : x).ToJigList();
+            // TODO: we weren't these handled by lit? look at reader.
+            case string s: return s;
+            case bool b: return b;
+            case int i: return i;
+            case double d: return d;
+            case float  f: return f;
             case Pair pair:
                 return (SchemeValue)Pair.Cons(pair.Car, pair.Cdr);
             // case IPair p:

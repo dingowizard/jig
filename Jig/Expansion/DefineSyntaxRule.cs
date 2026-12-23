@@ -3,7 +3,6 @@ namespace Jig.Expansion;
 public partial class CoreParseRules {
 
     public static SemiParsedForm DefineSyntax(Syntax syntax, ExpansionContext context) {
-        // Console.WriteLine("in define-syntax core parse rule");
         // // var subForms = ((SyntaxList)Syntax.E(syntax)).ToArray<Syntax>();
         // // int formLength = subForms.Length;
         // // if (subForms.Length is not 3) {
@@ -18,7 +17,7 @@ public partial class CoreParseRules {
         var stxList = (SyntaxList.NonEmpty)Syntax.E(syntax);
         
         if (stxList.Rest is not SyntaxList.NonEmpty { First: Identifier vr } rt)
-            throw new Exception($"malformed define: {SchemeValue.PrintValue(Syntax.ToDatum(syntax))} ");
+            throw new Exception($"malformed define-syntax: {SchemeValue.PrintValue(Syntax.ToDatum(syntax))} ");
         var bg = new Parameter(
             vr.Symbol,
             vr.ScopeSet,
@@ -35,7 +34,6 @@ public partial class CoreParseRules {
         Syntax transformerStx = tail.First;
         
         // TODO: I think we might need a ParsedKeyword type?
-
         ParsedLambda transformerLambdaExpr = context.Expander.Evaluator.Expander.Expand(transformerStx, context) as ParsedLambda ?? throw new Exception(); // TODO: actually this should use the phase 1 runtime
         // DefineSyntax(parsedKW, transformerLambdaExpr, context);
         var transformerProcedure =

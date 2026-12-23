@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices.Marshalling;
 namespace Jig.Expansion;
 
 public class Expander
@@ -16,9 +17,10 @@ public class Expander
 
 
     public ParsedForm Expand(Syntax syntax, ExpansionContext context) {
-        
-        return SecondPass(FirstPass(syntax, context), context);
-        
+        var semiParsed = FirstPass(syntax, context);
+        var result = SecondPass(semiParsed, context);
+        return result;
+
     }
 
     internal ParsedForm SecondPass(SemiParsedForm firstPass, ExpansionContext context) {
